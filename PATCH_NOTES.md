@@ -1,5 +1,16 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Marksman & Survival Knife Certifications (the live table)
+- The earlier certification fix edited the skill table inside a TRE archive, but
+  this server loads a loose `MMOCoreORB/bin/datatables/skill/skills.iff` that
+  overrides every TRE, so nothing changed in game. That loose table now grants
+  `cert_rifle_cdef`, `cert_pistol_cdef`, `cert_carbine_cdef` and
+  `cert_knife_survival` at Novice Marksman, and `cert_knife_survival` at Novice
+  Brawler.
+- The client TRE (`ghosts19_jedi.tre`) carries the identical table so tooltips
+  and the equip check match the server. Existing characters are re-granted their
+  skill box contents on login.
+
 ## Council Gatekeeper Rank
 - The Gatekeeper's final-trial check read the stored Force Rank number, which
   can lag behind the rank boxes a character holds, so a Council Leader was told
