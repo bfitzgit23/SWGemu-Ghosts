@@ -75,14 +75,43 @@ local function darkMsg(pCreature, msg)
     gatekeeperSpatialSay(pCreature, msg)
 end
 
+-- Rank implied by the Force Rank boxes the player actually holds.
+local function rankFromSkills(pCreature)
+    local creature = CreatureObject(pCreature)
+    local prefixes = { "force_rank_light_", "force_rank_dark_" }
+    local boxes = {
+        { "master", 11 }, { "rank_10", 10 }, { "rank_09", 9 }, { "rank_08", 8 },
+        { "rank_07", 7 }, { "rank_06", 6 }, { "rank_05", 5 }, { "rank_04", 4 },
+        { "rank_03", 3 }, { "rank_02", 2 }, { "rank_01", 1 }, { "novice", 0 },
+    }
+
+    for i = 1, #boxes do
+        for p = 1, #prefixes do
+            if creature:hasSkill(prefixes[p] .. boxes[i][1]) then
+                return boxes[i][2]
+            end
+        end
+    end
+
+    return -1
+end
+
 local function getFrsRank(pCreature, alignment)
     local pGhost = CreatureObject(pCreature):getPlayerObject()
     if pGhost == nil then return 0 end
-    if alignment == "dark" then
-        return PlayerObject(pGhost):getFrsRank()
-    else
-        return PlayerObject(pGhost):getFrsRank()
+
+    local stored = PlayerObject(pGhost):getFrsRank() or 0
+    local fromSkills = rankFromSkills(pCreature)
+
+    -- The stored FRS rank can lag behind the rank boxes a player holds (a seat
+    -- granted directly, or a box trained through a trainer). The boxes are the
+    -- truth; keep the stored rank in step so every other check agrees.
+    if fromSkills > stored then
+        PlayerObject(pGhost):setFrsRank(fromSkills)
+        return fromSkills
     end
+
+    return stored
 end
 
 local function getAlignment(pCreature)
@@ -90,11 +119,12 @@ local function getAlignment(pCreature)
     local pGhost = CreatureObject(pCreature):getPlayerObject()
     if pGhost == nil then return rsd(pCreature, "jedi_alignment") end
 
-    local lightRank = PlayerObject(pGhost):getFrsCouncil()
-    local darkRank  = PlayerObject(pGhost):getFrsCouncil()
+    -- getFrsCouncil() returns 1 for the light council and 2 for the dark one;
+    -- reading it twice (as this used to) reported every council member as dark.
+    local council = PlayerObject(pGhost):getFrsCouncil()
 
-    if darkRank > 0 then return "dark" end
-    if lightRank > 0 then return "light" end
+    if council == 2 then return "dark" end
+    if council == 1 then return "light" end
 
     -- Fall back to stored alignment
     return rsd(pCreature, "jedi_alignment")

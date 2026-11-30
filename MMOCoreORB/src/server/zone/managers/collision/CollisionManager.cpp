@@ -619,6 +619,11 @@ bool CollisionManager::checkLineOfSight(SceneObject* object1, SceneObject* objec
 			if (scno == object2)
 				continue;
 
+			// Ghosts: a lair's nest/camp mesh is where its own creatures stand, so it
+			// must not block a shot at a creature spawned inside it.
+			if (scno != nullptr && scno->isLairObject())
+				continue;
+
 			try {
 				app = getCollisionAppearance(scno, 255);
 

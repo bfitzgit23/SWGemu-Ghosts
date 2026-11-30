@@ -123,15 +123,21 @@ Vector3 DestroyMissionObjectiveImplementation::findValidSpawnPosition(Zone* zone
 		}
 	}
 
-	if (tries == 128) {
-		//Failed to find a spawn point for the lair, fail mission.
-		getPlayerOwner()->sendSystemMessage("@mission/mission_generic:failed");
-		fail();
+	if (tries >= 256) {
+		// Ghosts: no clear ground was found, so fall back to the active area centre
+		// (validated when the mission was created) instead of leaving the lair
+		// buried in terrain or inside a structure, where nothing can be seen.
+		newX = spawnActiveArea->getPositionX();
+		newY = spawnActiveArea->getPositionY();
+		height = zone->isWithinBoundaries(Vector3(newX, newY, 0)) ? zone->getHeight(newX, newY) : 0;
+
+		info(true) << "GhostsMission: no clear lair position after " << tries << " tries, using area centre " << newX << ", " << newY;
 	}
 
-	//info("found with tries " + String::valueOf(tries), true);
-
-	return position;
+	// Ghosts: `position` is kept in the swapped order checkSphereCollision expects
+	// (x, height, horizontal). Return world order (x, horizontal, height) so the
+	// mission waypoint and start position land where the lair actually spawns.
+	return Vector3(newX, newY, height);
 }
 
 void DestroyMissionObjectiveImplementation::spawnLair() {
@@ -218,7 +224,7 @@ void DestroyMissionObjectiveImplementation::spawnLair() {
 	 	lairObject->setOptionsBitmask(0, false);
 	 	lairObject->setMaxCondition(difficultyLevel * (900 + System::random(200)));
 	 	lairObject->setConditionDamage(0, false);
-	 	lairObject->initializePosition(pos.getX(), pos.getZ(), pos.getY());
+	 	lairObject->initializePosition(pos.getX(), pos.getY(), pos.getZ());
 	 	lairObject->setDespawnOnNoPlayersInRange(false);
 
 		ManagedReference<MissionObserver*> observer = new MissionObserver(_this.getReferenceUnsafeStaticCast());

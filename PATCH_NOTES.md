@@ -1,5 +1,27 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Council Gatekeeper Rank
+- The Gatekeeper's final-trial check read the stored Force Rank number, which
+  can lag behind the rank boxes a character holds, so a Council Leader was told
+  "You are Rank 2 of 10 required". It now derives the rank from the rank boxes
+  and writes the result back so every other check agrees.
+- The alignment helper asked `getFrsCouncil()` twice and treated any non-zero
+  answer as dark, so light-side Council members were given the Dark Council
+  refusal text.
+
+## Destroy Mission Spawns
+- When no clear ground is found for a destroy mission lair the objective now
+  falls back to the mission area centre instead of the last rejected position,
+  which could be inside terrain or a structure.
+- The mission waypoint and start position were being set from the transposed
+  vector returned by the spawn search, moving the waypoint thousands of metres
+  away from the lair. Both now match the lair's real position.
+
+## Line of Sight
+- A lair's nest/camp mesh no longer blocks line of sight, so creatures standing
+  inside their own lair can be attacked instead of answering
+  "You lost sight of your target".
+
 ## Novice Marksman Certification
 - The CDEF rifle, CDEF carbine and CDEF pistol are the Novice weapon set, but
   Novice Marksman only certified the D18, DH17 and DLT20, so a fresh Marksman
