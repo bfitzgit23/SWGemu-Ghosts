@@ -1,5 +1,26 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Novice Marksman Certification
+- The CDEF rifle, CDEF carbine and CDEF pistol are the Novice weapon set, but
+  Novice Marksman only certified the D18, DH17 and DLT20, so a fresh Marksman
+  could not equip the rifles and pistols the game hands to novices. Novice
+  Marksman now grants `cert_rifle_cdef`, `cert_carbine_cdef` and
+  `cert_pistol_cdef` as well, and existing Marksmen pick them up on their next
+  login.
+- The shipped skill table was rebuilt at the same time: the copy in
+  `ghosts19_jedi.tre` was truncated by 340 bytes, so the tail of the datatable
+  was missing. The TRE now carries a complete, size-consistent table.
+
+## Force Rank Challenge Timer
+- The Force Rank challenge window is now 30 minutes instead of 60. The arena
+  opening and closing cycle is unchanged.
+
+## Enclave Council Trainers
+- Council Elder, Jedi Grand Master, Dark Arbiter and Dark Council Sovereign were
+  marked CONVERSABLE but had no conversation template, so clicking them did
+  nothing. The enclave spawns now use light and dark variants that carry the
+  Grand Jedi Master and Dark Jedi Lord trainer conversations and trainer types.
+
 ## Jedi Power Placement
 - Battle Meditation and Electric Judgment were being handed out by the Grand
   Master and Dark Lord boxes, so a Jedi outside those trees had no way to learn

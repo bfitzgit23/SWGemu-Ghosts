@@ -35,7 +35,7 @@ registerScreenPlay("EnclaveSpawns", true)
 
 local LIGHT_KNIGHT_CONFIG = {
     zone     = "yavin4",
-    template = "enclave_jedi_npc",
+    template = "enclave_jedi_npc_light",
     name     = "Council Elder",
     x        = 8.0,
     z        = -18.9,
@@ -46,7 +46,7 @@ local LIGHT_KNIGHT_CONFIG = {
 
 local DARK_KNIGHT_CONFIG = {
     zone     = "yavin4",
-    template = "enclave_jedi_npc",
+    template = "enclave_jedi_npc_dark",
     name     = "Dark Arbiter",
     x        = 16.0,
     z        = -43.4,
@@ -57,7 +57,7 @@ local DARK_KNIGHT_CONFIG = {
 
 local LIGHT_MASTER_CONFIG = {
     zone     = "yavin4",
-    template = "enclave_jedi_npc",
+    template = "enclave_jedi_npc_light",
     name     = "Jedi Grand Master",
     x        = 0.0,
     z        = -15.1,
@@ -68,7 +68,7 @@ local LIGHT_MASTER_CONFIG = {
 
 local DARK_MASTER_CONFIG = {
     zone     = "yavin4",
-    template = "enclave_jedi_npc",
+    template = "enclave_jedi_npc_dark",
     name     = "Dark Council Sovereign",
     x        = 0.0,
     z        = -43.4,

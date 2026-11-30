@@ -14,7 +14,7 @@ voteChallengeDuration = 604800000 -- 7 days
 
 arenaOpenInterval = 5400000 -- 90 mins
 arenaClosedInterval = 108000000 -- 30 hours
-arenaChallengeDuration = 3600000 -- 60 mins
+arenaChallengeDuration = 1800000 -- 30 mins
 arenaChallengeCooldown = 90000000 -- 25 hours
 
 -- Costs are in FRS experience
