@@ -247,8 +247,9 @@ function KorribanStaticSpawnsScreenPlay:spawnMobiles()
 	spawnMobile("korriban", "dark_jedi_knight", 600, -12.8, -1.3, 32, 0, 42000002)
 
 	-- SITH ACADEMY (-1125, -1347) - Darth Bane (Eternal) + Sith Sorcerer
-	spawnMobile("korriban", "darth_bane_korriban", 600, 0, 55, -30, 180, 42000037)
+	spawnMobile("korriban", "darth_bane_korriban", 900, 0, 55, -30, 180, 42000037)
 	spawnMobile("korriban", "sith_sorcerer_korriban", 600, -11, 55, -5, 90, 42000037)
+	spawnMobile("korriban", "sith_dragon", 900, -6, 55, -14, 0, 42000037)
 	spawnMobile("korriban", "dark_jedi_master", 600, 10, 55, -20, 180, 42000037)
 	spawnMobile("korriban", "dark_jedi_master", 600, -9, 55, 4, 0, 42000037)
 	spawnMobile("korriban", "revan_clone", 600, 0, 55, -15, 90, 42000037)
@@ -263,7 +264,7 @@ function KorribanStaticSpawnsScreenPlay:spawnMobiles()
 	spawnMobile("korriban", "dark_jedi_master", 600, -8, 0, -20, 180, 42000204)
 	spawnMobile("korriban", "dark_jedi_knight", 600, 0, 0, 0, 90, 42000208)
 	spawnMobile("korriban", "dark_jedi_knight", 600, 0.5, 0, -11, 90, 42000209)
-	spawnMobile("korriban", "darth_bane_korriban", 600, -0.9, 0, -29.3, 0, 42000213)
+	spawnMobile("korriban", "darth_bane_korriban", 900, -0.9, 0, -29.3, 0, 42000213)
 	spawnMobile("korriban", "sith_sorcerer_korriban", 600, 4, 0, -24, 180, 42000213)
 	spawnMobile("korriban", "revan_clone", 600, 0.5, -6, -19.9, 0, 42000215)
 	spawnMobile("korriban", "dark_jedi_master", 600, 8, -6, -25, 180, 42000215)
@@ -596,6 +597,19 @@ function KorribanStaticSpawnsScreenPlay:spawnMobiles()
 
 		spawnMobile("korriban", "dark_jedi_sentinel", 900, 62.4, 2, 18.5, 270, rooms[3])
 		spawnMobile("korriban", "dark_jedi_knight", 900, 76.2, 2, -9, 180, rooms[3])
+	end
+
+	-- TEMPLE WARDENS - one Sith Sorcerer guarding each tomb's entry hall, so a
+	-- named boss is never the first thing a group meets.
+	local wardenCells = { 42000042, 42000045, 42000039, 42000002 }
+
+	for i = 1, #wardenCells do
+		spawnMobile("korriban", "sith_sorcerer_korriban", 900, 0, -1.3, 32, 180, wardenCells[i])
+	end
+
+	for i = 1, #woolamanderTombs do
+		local rooms = woolamanderTombs[i]
+		spawnMobile("korriban", "sith_sorcerer_korriban", 900, -9, 2, -9, 90, rooms[1])
 	end
 
 end

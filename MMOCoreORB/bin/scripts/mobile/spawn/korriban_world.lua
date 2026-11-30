@@ -1,4 +1,10 @@
--- Korriban Spawn Groups - NO SITH CREATURES, DOUBLE SPAWNS!
+-- Korriban Spawn Groups
+--
+-- Ghosts 2026-11-30: this file shipped with a `mobile = { ... }` table holding the
+-- doubled/quadrupled dark jedi, mutant and apex entries. The spawn engine never
+-- reads that table (SpawnGroup only loads `lairSpawns`), so none of it spawned.
+-- Rewritten as lair spawn groups, and the dark jedi lair templates that were
+-- registered but never referenced are wired in here.
 
 korriban_world = {
 	lairSpawns = {
@@ -20,13 +26,78 @@ korriban_world = {
 			weighting = 20,
 			size = 20
 		},
+		-- Dark Jedi temple defenders
+		{
+			lairTemplateName = "korriban_dark_jedi_knight_lair_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 240,
+			maxDifficulty = 300,
+			numberToSpawn = 0,
+			weighting = 20,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_knight_lair2_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 240,
+			maxDifficulty = 300,
+			numberToSpawn = 0,
+			weighting = 20,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_knight_lair3_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 240,
+			maxDifficulty = 300,
+			numberToSpawn = 0,
+			weighting = 20,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_sentinel_lair_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 260,
+			maxDifficulty = 330,
+			numberToSpawn = 0,
+			weighting = 18,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_sentinel_lair2_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 260,
+			maxDifficulty = 330,
+			numberToSpawn = 0,
+			weighting = 18,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_sentinel_imperial_lair_neutral_medium",
+			spawnLimit = -1,
+			minDifficulty = 260,
+			maxDifficulty = 330,
+			numberToSpawn = 0,
+			weighting = 14,
+			size = 20
+		},
+		{
+			lairTemplateName = "korriban_dark_jedi_master_lair_neutral_large",
+			spawnLimit = -1,
+			minDifficulty = 280,
+			maxDifficulty = 350,
+			numberToSpawn = 0,
+			weighting = 10,
+			size = 20
+		},
+		-- Creatures
 		{
 			lairTemplateName = "korriban_terentatek_lair",
 			spawnLimit = -1,
 			minDifficulty = 180,
 			maxDifficulty = 220,
-			numberToSpawn = 30,  -- DOUBLED from 15
-			weighting = 20,  -- DOUBLED from 10
+			numberToSpawn = 30,
+			weighting = 20,
 			size = 25,
 		},
 		{
@@ -34,8 +105,8 @@ korriban_world = {
 			spawnLimit = -1,
 			minDifficulty = 150,
 			maxDifficulty = 180,
-			numberToSpawn = 30,  -- DOUBLED from 15
-			weighting = 30,  -- DOUBLED from 15
+			numberToSpawn = 30,
+			weighting = 30,
 			size = 25,
 		},
 		{
@@ -43,8 +114,8 @@ korriban_world = {
 			spawnLimit = -1,
 			minDifficulty = 120,
 			maxDifficulty = 150,
-			numberToSpawn = 30,  -- DOUBLED from 15
-			weighting = 50,  -- DOUBLED from 25
+			numberToSpawn = 30,
+			weighting = 50,
 			size = 25,
 		},
 		{
@@ -52,8 +123,8 @@ korriban_world = {
 			spawnLimit = -1,
 			minDifficulty = 80,
 			maxDifficulty = 110,
-			numberToSpawn = 30,  -- DOUBLED from 15
-			weighting = 60,  -- DOUBLED from 30
+			numberToSpawn = 30,
+			weighting = 60,
 			size = 25,
 		},
 		{
@@ -61,109 +132,38 @@ korriban_world = {
 			spawnLimit = -1,
 			minDifficulty = 60,
 			maxDifficulty = 90,
-			numberToSpawn = 30,  -- DOUBLED from 15
-			weighting = 50,  -- DOUBLED from 25
+			numberToSpawn = 30,
+			weighting = 50,
 			size = 25,
 		},
-	},
-	
-	mobile = {
-		-- ============================================================
-		-- APEX PREDATORS (DOUBLED!)
-		-- ============================================================
-		{"terentatek", 300, -1, -1, -1, 100, 20},  -- DOUBLED from 10
-		{"terentatek", 300, -1, -1, -1, 100, 20},  -- Extra!
-		{"mutant_rancor", 300, -1, -1, -1, 100, 16},  -- DOUBLED from 8
-		{"mutant_rancor", 300, -1, -1, -1, 100, 16},  -- Extra!
-		{"mutant_acklay", 300, -1, -1, -1, 100, 16},  -- DOUBLED from 8
-		{"mutant_acklay", 300, -1, -1, -1, 100, 16},  -- Extra!
-		
-		-- ============================================================
-		-- DANGEROUS CREATURES (DOUBLED!)
-		-- ============================================================
-		{"hssiss", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"hssiss", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"tukata", 300, -1, -1, -1, 100, 60},  -- DOUBLED from 30
-		{"tukata", 300, -1, -1, -1, 100, 60},  -- Extra!
-		{"shyrack", 300, -1, -1, -1, 100, 50},  -- DOUBLED from 25
-		{"shyrack", 300, -1, -1, -1, 100, 50},  -- Extra!
-		{"klor_slug", 300, -1, -1, -1, 100, 50},  -- DOUBLED from 25
-		{"klor_slug", 300, -1, -1, -1, 100, 50},  -- Extra!
-		
-		-- ============================================================
-		-- MUTANT CREATURES (DOUBLED!)
-		-- ============================================================
-		{"feral_mutant_gackle_stalker", 300, -1, -1, -1, 100, 30},  -- DOUBLED from 15
-		{"feral_mutant_gackle_stalker", 300, -1, -1, -1, 100, 30},  -- Extra!
-		{"giant_mutant_bark_mite", 300, -1, -1, -1, 100, 30},  -- DOUBLED from 15
-		{"giant_mutant_bark_mite", 300, -1, -1, -1, 100, 30},  -- Extra!
-		{"mutant_bark_mite_queen", 300, -1, -1, -1, 100, 20},  -- DOUBLED from 10
-		{"mutant_bark_mite_queen", 300, -1, -1, -1, 100, 20},  -- Extra!
-		{"mutant_bark_mite_soldier", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"mutant_bark_mite_soldier", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"mutant_bark_mite_worker", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"mutant_bark_mite_worker", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"mutant_bark_mite_hatchling", 300, -1, -1, -1, 100, 50},  -- DOUBLED from 25
-		{"mutant_bark_mite_hatchling", 300, -1, -1, -1, 100, 50},  -- Extra!
-		{"mutant_hermit_spider", 300, -1, -1, -1, 100, 30},  -- DOUBLED from 15
-		{"mutant_hermit_spider", 300, -1, -1, -1, 100, 30},  -- Extra!
-		{"mutant_baz_nitch", 300, -1, -1, -1, 100, 30},  -- DOUBLED from 15
-		{"mutant_baz_nitch", 300, -1, -1, -1, 100, 30},  -- Extra!
-		{"mutant_womp_rat", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"mutant_womp_rat", 300, -1, -1, -1, 100, 40},  -- Extra!
-		
-		-- ============================================================
-		-- FORCE BEINGS (QUADRUPLED - Extra spawns!)
-		-- ============================================================
-		{"dark_jedi_master", 300, -1, -1, -1, 100, 24},  -- DOUBLED from 12
-		{"dark_jedi_master", 300, -1, -1, -1, 100, 24},
-		{"dark_jedi_master", 300, -1, -1, -1, 100, 24},  -- Extra!
-		{"dark_jedi_master", 300, -1, -1, -1, 100, 24},  -- Extra!
-		
-		{"dark_jedi_knight", 300, -1, -1, -1, 100, 36},  -- DOUBLED from 18
-		{"dark_jedi_knight", 300, -1, -1, -1, 100, 36},
-		{"dark_jedi_knight", 300, -1, -1, -1, 100, 36},  -- Extra!
-		{"dark_jedi_knight", 300, -1, -1, -1, 100, 36},  -- Extra!
-		
-		{"dark_jedi_sentinel", 300, -1, -1, -1, 100, 36},  -- DOUBLED from 18
-		{"dark_jedi_sentinel", 300, -1, -1, -1, 100, 36},
-		{"dark_jedi_sentinel", 300, -1, -1, -1, 100, 36},  -- Extra!
-		{"dark_jedi_sentinel", 300, -1, -1, -1, 100, 36},  -- Extra!
-		
-		{"dark_jedi_sentinel_imperial", 300, -1, -1, -1, 100, 30},  -- DOUBLED from 15
-		{"dark_jedi_sentinel_imperial", 300, -1, -1, -1, 100, 30},
-		{"dark_jedi_sentinel_imperial", 300, -1, -1, -1, 100, 30},  -- Extra!
-		{"dark_jedi_sentinel_imperial", 300, -1, -1, -1, 100, 30},  -- Extra!
-		
-		{"force_trained_archaist", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"force_trained_archaist", 300, -1, -1, -1, 100, 40},
-		{"force_trained_archaist", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"force_trained_archaist", 300, -1, -1, -1, 100, 40},  -- Extra!
-		
-		{"force_sensitive_crypt_crawler", 300, -1, -1, -1, 100, 44},  -- DOUBLED from 22
-		{"force_sensitive_crypt_crawler", 300, -1, -1, -1, 100, 44},
-		{"force_sensitive_crypt_crawler", 300, -1, -1, -1, 100, 44},  -- Extra!
-		{"force_sensitive_crypt_crawler", 300, -1, -1, -1, 100, 44},  -- Extra!
-		
-		{"force_sensitive_renegade", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"force_sensitive_renegade", 300, -1, -1, -1, 100, 40},
-		{"force_sensitive_renegade", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"force_sensitive_renegade", 300, -1, -1, -1, 100, 40},  -- Extra!
-		
-		{"forsaken_force_drifter", 300, -1, -1, -1, 100, 40},  -- DOUBLED from 20
-		{"forsaken_force_drifter", 300, -1, -1, -1, 100, 40},
-		{"forsaken_force_drifter", 300, -1, -1, -1, 100, 40},  -- Extra!
-		{"forsaken_force_drifter", 300, -1, -1, -1, 100, 40},  -- Extra!
-		
-		{"novice_force_mystic", 300, -1, -1, -1, 100, 44},  -- DOUBLED from 22
-		{"novice_force_mystic", 300, -1, -1, -1, 100, 44},
-		{"novice_force_mystic", 300, -1, -1, -1, 100, 44},  -- Extra!
-		{"novice_force_mystic", 300, -1, -1, -1, 100, 44},  -- Extra!
-		
-		{"force_crystal_hunter", 300, -1, -1, -1, 100, 36},  -- DOUBLED from 18
-		{"force_crystal_hunter", 300, -1, -1, -1, 100, 36},
-		{"force_crystal_hunter", 300, -1, -1, -1, 100, 36},  -- Extra!
-		{"force_crystal_hunter", 300, -1, -1, -1, 100, 36},  -- Extra!
+		-- Apex predators and Force manifestations
+		{
+			lairTemplateName = "korriban_apex_lair",
+			spawnLimit = -1,
+			minDifficulty = 200,
+			maxDifficulty = 320,
+			numberToSpawn = 0,
+			weighting = 8,
+			size = 30
+		},
+		{
+			lairTemplateName = "korriban_dark_essence_lair",
+			spawnLimit = -1,
+			minDifficulty = 240,
+			maxDifficulty = 320,
+			numberToSpawn = 0,
+			weighting = 10,
+			size = 25
+		},
+		{
+			lairTemplateName = "korriban_sith_dragon_lair",
+			spawnLimit = -1,
+			minDifficulty = 280,
+			maxDifficulty = 380,
+			numberToSpawn = 0,
+			weighting = 4,
+			size = 25
+		},
 	},
 }
 
