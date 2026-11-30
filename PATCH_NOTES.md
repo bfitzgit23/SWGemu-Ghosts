@@ -5,6 +5,8 @@
   Master and Dark Lord boxes, so a Jedi outside those trees had no way to learn
   them. Both powers now train on Novice Force Powers, and the Grand Master and
   Dark Lord boxes no longer grant them.
+- The Force Lightning boxes no longer carry Electric Judgment either, so Novice
+  Force Powers is the only source for both powers.
 - The skills themselves reach the client through a new top-priority TRE
   (`ghosts19_jedi.tre`), and existing Jedi are re-granted their boxes on their
   next login.
