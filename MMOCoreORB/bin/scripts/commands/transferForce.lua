@@ -47,7 +47,7 @@ TransferForceCommand = {
 	forceCost = 200,
 	minDamage = 150,
 	visMod = 25,
-	animation = "force_transfer_1",
+	animation = "force_channel",
 	combatSpam = "forcetransfer_hit",
 	range = 32
 }

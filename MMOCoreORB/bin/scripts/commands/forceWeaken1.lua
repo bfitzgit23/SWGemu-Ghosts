@@ -51,8 +51,7 @@ ForceWeaken1Command = {
 	accuracySkillMod = "forceweaken_accuracy",
 	forceAttack = true,
 
-	animation = "force_weaken_1_particle_level_1", 
-	animType = GENERATE_INTENSITY,
+	animation = "force_dampen", 
 
 	combatSpam = "forceweaken1",
 

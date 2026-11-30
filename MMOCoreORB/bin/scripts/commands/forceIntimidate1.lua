@@ -65,7 +65,7 @@ ForceIntimidate1Command = {
 	  )
 	},
 
-	animation = "force_intimidate",
+	animation = "cbt_intimidate",
 
 	combatSpam = "forceintimidate1",
 

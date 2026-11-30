@@ -11,7 +11,7 @@ ForceReviveCommand = {
 	visMod = 25,
 
 	clientEffect = "clienteffect/pl_force_heal_self.cef",
-	animationCRC = hashCode("force_healing_1"),
+	animationCRC = hashCode("force_channel"),
 }
 
 AddCommand(ForceReviveCommand)

@@ -64,7 +64,7 @@ ForceKnockdown3Command = {
 	  )
 	},
 
-	animation = "force_knockdown_1_arc_particle_level_1",
+	animation = "force_push",
 
 	combatSpam = "forceknockdown3",
 

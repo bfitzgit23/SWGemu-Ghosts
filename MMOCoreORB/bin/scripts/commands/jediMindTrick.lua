@@ -55,7 +55,7 @@ JediMindTrickCommand = {
 
 	stateEffects = {},
 
-	animation = "mind_trick_1",
+	animation = "force_persuasion",
 
 	poolsToDamage = NO_ATTRIBUTE,
 

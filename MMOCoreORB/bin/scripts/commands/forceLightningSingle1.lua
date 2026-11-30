@@ -52,8 +52,7 @@ ForceLightningSingle1Command = {
 
 	accuracySkillMod = "forcelightning_accuracy",
 
-	animation = "force_lightning_1_particle_level_1",
-	animType = GENERATE_INTENSITY,
+	animation = "force_lightning",
 
 	combatSpam = "forcelightningsingle1",
 

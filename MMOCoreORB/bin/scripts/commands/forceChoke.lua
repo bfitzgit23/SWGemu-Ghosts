@@ -52,8 +52,7 @@ ForceChokeCommand = {
 	forceAttack = true,
 	accuracyBonus = 95,
 
-	animation = "force_choke_1_particle_level_1",
-	animType = GENERATE_INTENSITY,
+	animation = "force_choke",
 
 	combatSpam = "forcechoke",
 

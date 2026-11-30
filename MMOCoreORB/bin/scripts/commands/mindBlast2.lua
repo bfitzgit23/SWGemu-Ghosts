@@ -85,8 +85,7 @@ MindBlast2Command = {
 		)
 	},
 
-	animation = "force_mind_blast_1_arc_particle_level_1",
-	animType = GENERATE_INTENSITY,
+	animation = "force_illusion",
 
 	combatSpam = "mindblast2",
 
