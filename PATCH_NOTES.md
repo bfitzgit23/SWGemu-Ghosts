@@ -11,9 +11,11 @@
   /electricJudgmentCone2.
 
 ## Force Power Animations
-- Every Force power now animates. Their scripts asked the client for animation
-  clips that do not exist in the game data (force_lightning_1_particle_level_1
-  and friends), so the client discarded the whole action - no pose, no effects.
+- Stock Force Lightning - every rank, single target and cone - and Force Choke
+  now animate, along with every other Force power. Their command scripts named
+  animation clips that do not exist in the game data
+  (force_lightning_1_particle_level_1 and friends), so the client discarded the
+  whole action - no pose, no effects.
 - Force Lightning and Electric Judgment (all levels, single and cone) use the
   Force Lightning cast, Force Choke uses Force Choke, Force Throw uses Force
   Throw, Force Knockdown uses Force Push, and Force Weaken and Drain Force use
