@@ -11,11 +11,18 @@
   /electricJudgmentCone2.
 
 ## Force Power Animations
-- Both powers now animate. Their command scripts named animation clips the client
-  does not ship (force_lightning_1_particle_level_1, force_healing_1), so the
-  client discarded the whole CombatAction - no pose, no lightning.
-- Electric Judgment now plays the Force Lightning cast and Battle Meditation plays
-  the Force Channel pose.
+- Every Force power now animates. Their scripts asked the client for animation
+  clips that do not exist in the game data (force_lightning_1_particle_level_1
+  and friends), so the client discarded the whole action - no pose, no effects.
+- Force Lightning and Electric Judgment (all levels, single and cone) use the
+  Force Lightning cast, Force Choke uses Force Choke, Force Throw uses Force
+  Throw, Force Knockdown uses Force Push, and Force Weaken and Drain Force use
+  Force Dampen.
+- Mind Blast uses Force Illusion and Mind Trick uses Force Persuasion, Transfer
+  Force and Force Revive channel, and Force Intimidate uses the combat
+  intimidate. Battle Meditation keeps the Force Channel pose.
+- NPC Force users cast the same commands, so their lightning, choke and throw
+  animate as well.
 
 ## Player City Shuttleports
 - A ticket bought at a player city's shuttleport now departs from that city.
