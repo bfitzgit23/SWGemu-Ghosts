@@ -232,6 +232,11 @@ public:
 			vehicle->setCurrentSpeed(0.f);
 			vehicle->incrementMovementCounter();
 
+			// Ghosts: the mounted transform carries the rider's pitch/roll onto the vehicle, which
+			// left parked speeders standing on their nose. Keep the heading, level the body.
+			float heading = vehicle->getDirection()->getRadians();
+			vehicle->setDirection(Math::cos(heading / 2.f), 0.f, Math::sin(heading / 2.f), 0.f);
+
 			auto data = new DataTransform(vehicle);
 
 			if (data != nullptr) {

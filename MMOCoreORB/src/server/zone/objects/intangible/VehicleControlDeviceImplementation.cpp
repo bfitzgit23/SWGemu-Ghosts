@@ -140,6 +140,12 @@ void VehicleControlDeviceImplementation::spawnObject(CreatureObject* player) {
 		vehicle->setCreatureLink(player);
 		vehicle->setControlDevice(_this.getReferenceUnsafeStaticCast());
 
+		// Ghosts: a stored vehicle keeps the direction it had when it was put away, so it could
+		// come back tilted (speeders used to spawn standing on their nose). Spawn it level and
+		// facing the same way as the rider: keep the heading, drop any pitch or roll.
+		float heading = player->getDirection()->getRadians();
+		vehicle->setDirection(Math::cos(heading / 2.f), 0.f, Math::sin(heading / 2.f), 0.f);
+
 		// Ghosts: speeders felt sluggish. Base multiplier is a plain set (not a multiply) so it cannot stack up
 		// across store/call cycles. Vanilla creature base is 1.25f.
 		if (vehicle->getSpeedMultiplierBase() < 1.9f) {

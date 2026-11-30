@@ -1,5 +1,10 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Speeders Park Level
+- A stored vehicle kept the pitch and roll it had from the last ride, so calling it or
+  stepping off could leave it standing straight up even on flat ground. It now spawns
+  and parks level, still facing the rider's heading.
+
 ## Korriban Boss Ladder
 - Revan, Exar Kun and Darth Bane are now a ladder rather than three similar
   fights: Revan 340, Exar Kun 390, Darth Bane 450, each with more health, damage
