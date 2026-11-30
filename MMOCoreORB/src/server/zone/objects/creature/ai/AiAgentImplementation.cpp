@@ -3410,6 +3410,27 @@ float AiAgentImplementation::getMaxDistance() {
 	return 5.f;
 }
 
+// Ghosts: the one place that decides where an AI walks when it goes home. A pet
+// has no territory to return to - it goes back to its owner, never to the spot it
+// was spawned on (which is what homeLocation holds for a creature handler pet).
+static void ghostsSendHome(AiAgentImplementation* agent) {
+	if (agent == nullptr)
+		return;
+
+	if (agent->isPet()) {
+		ManagedReference<CreatureObject*> ghostsOwner = agent->getLinkedCreature().get();
+
+		if (ghostsOwner != nullptr) {
+			agent->setFollowObject(ghostsOwner);
+			agent->storeFollowObject();
+			agent->setMovementState(AiAgent::FOLLOWING);
+
+			return;
+		}
+	}
+
+	agent->setMovementState(AiAgent::PATHING_HOME);
+}
 int AiAgentImplementation::setDestination() {
 	//info("setDestination start", true);
 
@@ -3427,15 +3448,9 @@ int AiAgentImplementation::setDestination() {
 
 	switch (stateCopy) {
 		case AiAgent::OBLIVIOUS:
-			// Ghosts: this is how a pet used to walk back to its spawn point - a pet has
-			// no territory to return to. STAY is unaffected: it pins home to where the
-			// pet already stands, so the range check below would hold it anyway.
-			if (isPet())
-				break;
-
 			if (!(creatureBitmask & ObjectFlag::EVENTCONTROL) && !(creatureBitmask & ObjectFlag::STATIONARY) && !homeLocation.isInRange(asAiAgent(), 1.0f)) {
 				homeLocation.setReached(false);
-				setMovementState(AiAgent::PATHING_HOME);
+				ghostsSendHome(this);
 			}
 			break;
 		case AiAgent::FLEEING: {
@@ -3517,27 +3532,7 @@ int AiAgentImplementation::setDestination() {
 			clearPatrolPoints();
 
 			if (followCopy == nullptr) {
-				// Ghosts: a pet whose follow object was dropped (stored and called, peace
-				// after combat, zone transfer) used to path back to the spot it spawned
-				// on - a Fambaa crossing half the map to its old lair. A pet stays with
-				// its owner instead.
-				if (isPet()) {
-					ManagedReference<CreatureObject*> ghostsPetOwner = getLinkedCreature().get();
-
-					if (ghostsPetOwner != nullptr) {
-						if (!isRetreating()) {
-							if (getFollowObject().get() != ghostsPetOwner)
-								info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
-
-							setFollowObject(ghostsPetOwner);
-							storeFollowObject();
-						}
-
-						break; // no PATHING_HOME for a pet, even while retreating
-					}
-				}
-
-				setMovementState(AiAgent::PATHING_HOME);
+				ghostsSendHome(this);
 				break;
 			}
 
@@ -3596,7 +3591,7 @@ int AiAgentImplementation::setDestination() {
 		}
 		case AiAgent::EVADING:
 			if (followCopy == nullptr || getPatrolPointSize() == 0) {
-				setMovementState(AiAgent::PATHING_HOME);
+				ghostsSendHome(this);
 				return setDestination();
 			}
 
@@ -3627,7 +3622,7 @@ int AiAgentImplementation::setDestination() {
 					if (followCopy != nullptr) {
 						setMovementState(AiAgent::FOLLOWING);
 					} else {
-						setMovementState(AiAgent::PATHING_HOME);
+						ghostsSendHome(this);
 					}
 				}
 			} else {
@@ -3694,7 +3689,7 @@ int AiAgentImplementation::setDestination() {
 		}
 		default:
 			if (creatureBitmask & ObjectFlag::STATIC || homeLocation.getCell() != nullptr) {
-				setMovementState(AiAgent::PATHING_HOME);
+				ghostsSendHome(this);
 			} else if (followCopy == nullptr) {
 				setMovementState(AiAgent::PATROLLING);
 			}
@@ -4729,31 +4724,18 @@ void AiAgentImplementation::restoreFollowObject() {
 	ManagedReference<SceneObject*> obj = followStore.get();
 	locker.release();
 
-	bool usable = obj != nullptr
-			&& (getCloseObjects() == nullptr || getCloseObjects()->contains(obj.get()))
-			&& !(obj->isCreatureObject() && obj->asCreatureObject()->isInvisible());
-
-	if (!usable) {
-		// Ghosts: a pet used to fall back to the spot it spawned on here (this runs
-		// from removeDefender and the RestoreFollow behaviour leaf). Its owner is
-		// the only place it belongs.
-		if (isPet()) {
-			ManagedReference<CreatureObject*> ghostsRestoreOwner = getLinkedCreature().get();
-
-			if (ghostsRestoreOwner != nullptr) {
-				setFollowObject(ghostsRestoreOwner);
-				storeFollowObject();
-
-				return;
-			}
-		}
-
-		setMovementState(AiAgent::PATHING_HOME);
-
+	if (obj == nullptr) {
+		ghostsSendHome(this);
 		return;
+	} else if (getCloseObjects() != nullptr && !getCloseObjects()->contains(obj.get())) {
+		ghostsSendHome(this);
+		return;
+	} else if (obj->isCreatureObject() && obj->asCreatureObject()->isInvisible()) {
+		ghostsSendHome(this);
+		return;
+	} else {
+		setFollowObject(obj);
 	}
-
-	setFollowObject(obj);
 }
 String AiAgentImplementation::getPersonalityStf() {
 	if (npcTemplate == nullptr)
