@@ -3525,11 +3525,13 @@ int AiAgentImplementation::setDestination() {
 					ManagedReference<CreatureObject*> ghostsPetOwner = getLinkedCreature().get();
 
 					if (ghostsPetOwner != nullptr) {
-						if (getFollowObject().get() != ghostsPetOwner)
-							info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
+						if (!isRetreating()) {
+							if (getFollowObject().get() != ghostsPetOwner)
+								info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
 
-						setFollowObject(ghostsPetOwner);
-						storeFollowObject();
+							setFollowObject(ghostsPetOwner);
+							storeFollowObject();
+						}
 
 						break; // no PATHING_HOME for a pet, even while retreating
 					}
@@ -4726,18 +4728,32 @@ void AiAgentImplementation::restoreFollowObject() {
 	Locker locker(&targetMutex);
 	ManagedReference<SceneObject*> obj = followStore.get();
 	locker.release();
-	if (obj == nullptr) {
+
+	bool usable = obj != nullptr
+			&& (getCloseObjects() == nullptr || getCloseObjects()->contains(obj.get()))
+			&& !(obj->isCreatureObject() && obj->asCreatureObject()->isInvisible());
+
+	if (!usable) {
+		// Ghosts: a pet used to fall back to the spot it spawned on here (this runs
+		// from removeDefender and the RestoreFollow behaviour leaf). Its owner is
+		// the only place it belongs.
+		if (isPet()) {
+			ManagedReference<CreatureObject*> ghostsRestoreOwner = getLinkedCreature().get();
+
+			if (ghostsRestoreOwner != nullptr) {
+				setFollowObject(ghostsRestoreOwner);
+				storeFollowObject();
+
+				return;
+			}
+		}
+
 		setMovementState(AiAgent::PATHING_HOME);
+
 		return;
-	} else if (getCloseObjects() != nullptr && !getCloseObjects()->contains(obj.get())) {
-		setMovementState(AiAgent::PATHING_HOME);
-		return;
-	} else if (obj->isCreatureObject() && obj->asCreatureObject()->isInvisible()) {
-		setMovementState(AiAgent::PATHING_HOME);
-		return;
-	} else {
-		setFollowObject(obj);
 	}
+
+	setFollowObject(obj);
 }
 String AiAgentImplementation::getPersonalityStf() {
 	if (npcTemplate == nullptr)
