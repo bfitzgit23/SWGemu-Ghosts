@@ -1,5 +1,28 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Korriban Boss Ladder
+- Revan, Exar Kun and Darth Bane are now a ladder rather than three similar
+  fights: Revan 340, Exar Kun 390, Darth Bane 450, each with more health, damage
+  and resists than the one before.
+- A Sith Sorcerer warden guards each tomb's entry hall, so a named Sith Lord is
+  never the first fight in a temple. Dark Jedi Masters rank above Sentinels at
+  305, and Darth Bane's throne hall in the Sith Academy is now shared with a
+  sith dragon.
+- Respawns: Revan and Exar Kun 10 minutes, Darth Bane 15 minutes.
+- Revan drops his robe 40% of the time, his cape 15%, and a named crystal on
+  every kill. Exar Kun always drops Kun's Blood crystal, has a 30% holocron
+  roll and a named crystal on every kill. Darth Bane drops Bane's Heart crystal
+  50% of the time, a dark holocron on every kill and a named crystal on every
+  kill.
+
+## Korriban World Spawns
+- Dozens of Korriban spawns were dead on arrival: the planet's spawn file listed
+  them in a table the spawn engine never reads (it only loads `lairSpawns`), so
+  the dark jedi, mutant and apex entries never appeared anywhere on the planet.
+- They now spawn through real lairs - the dark jedi temple lairs that were
+  configured but never referenced, a new apex lair of terentatek and a mutated
+  rancor, a dark side essence lair, and a rare sith dragon lair in the wilds.
+
 ## Jedi Powers - Battle Meditation and Electric Judgment
 - Battle Meditation and Electric Judgment now work for Grand Master and Dark Lord
   Jedi. The client never learned those powers from the skill boxes, so using them
