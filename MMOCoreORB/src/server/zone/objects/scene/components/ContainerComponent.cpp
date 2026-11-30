@@ -182,6 +182,17 @@ static String resolveCloakLayerKey(SceneObject* container, SceneObject* object, 
 	return CLOAK_LAYER_EXTRA;
 }
 
+// Ghosts: one place to see why the server refused to equip something on a player,
+// whichever transfer command asked for it.
+static void logPlayerEquipRefusal(SceneObject* container, SceneObject* object, const char* reason) {
+	if (container == nullptr || object == nullptr || !container->isPlayerCreature())
+		return;
+
+	const String templateName = object->getObjectTemplate() != nullptr ? object->getObjectTemplate()->getTemplateFileName() : String("unknown");
+
+	container->info(true) << "GhostsEquip: refused " << object->getDisplayedName() << " (" << templateName << "): " << reason;
+}
+
 int ContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject* object, int containmentType, String& errorDescription) const {
 	if (sceneObject == object) {
 		errorDescription = "@container_error_message:container02"; //You cannot add something to itself.
@@ -430,6 +441,7 @@ bool ContainerComponent::transferObject(SceneObject* sceneObject, SceneObject* o
 #endif // DEBUG_CONTAINER_TRANSFER
 
 	if (!object->canBeTransferred(sceneObject)) {
+		logPlayerEquipRefusal(sceneObject, object, "canBeTransferred");
 		return false;
 	}
 
@@ -516,8 +528,10 @@ bool ContainerComponent::transferObject(SceneObject* sceneObject, SceneObject* o
 			for (int i = 0; i < descriptors->size(); ++i)	{
 				String cloakKey = resolveCloakLayerKey(sceneObject, object, descriptors->get(i));
 				
-				if (cloakKey.isEmpty())
+				if (cloakKey.isEmpty()) {
+					logPlayerEquipRefusal(sceneObject, object, "slot key conflict");
 					return false; // canAddObject() should have refused: a real slot conflict
+				}
 				
 				slottedObjects->put(cloakKey, object);
 			}
@@ -537,6 +551,7 @@ bool ContainerComponent::transferObject(SceneObject* sceneObject, SceneObject* o
 
 		// Check for volume limit if overflow is not allowed
 		if (!allowOverflow && containerObjects->size() >= sceneObject->getContainerVolumeLimit()){
+			logPlayerEquipRefusal(sceneObject, object, "container full");
 			return false;
 		}
 

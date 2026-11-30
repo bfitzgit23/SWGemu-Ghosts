@@ -12,6 +12,7 @@
 #include "server/zone/objects/player/sui/colorbox/SuiColorBox.h"
 #include "server/zone/objects/player/sui/inputbox/SuiInputBox.h"
 #include "server/zone/objects/player/sui/callbacks/ColorArmorSuiCallback.h"
+#include "server/zone/objects/tangible/components/ArmorColorPalettes.h"
 #include "server/zone/objects/player/sui/callbacks/RenameItemSuiCallback.h"
 #include "server/zone/objects/building/BuildingObject.h"
 #include "server/zone/ZoneServer.h"
@@ -196,17 +197,9 @@ int TangibleObjectMenuComponent::handleObjectMenuSelect(SceneObject* sceneObject
 		}
 
 		VectorMap<String, Reference<CustomizationVariable*> > variables;
-		AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
+		ArmorColorPalettes::resolve(sceneObject->getObjectTemplate(), variables);
 
-		// Ghosts: the client ships these meshes as .sat stubs, but the customization
-		// table is keyed by the original .lmg mesh name. Retry with the mesh name.
 		bool ghostMesh = appearanceFilename.endsWith(".sat");
-
-		if (variables.isEmpty() && ghostMesh) {
-			String meshFilename = appearanceFilename;
-			meshFilename = meshFilename.replaceAll(".sat", ".lmg");
-			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(meshFilename.hashCode(), variables, false);
-		}
 
 		// Ghosts: still nothing (mesh absent from the table) - let these cloth items
 		// use the standard palette variable so the color window still works.

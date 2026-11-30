@@ -14,12 +14,15 @@
 #include "server/zone/objects/player/sui/colorbox/SuiColorBox.h"
 #include "server/zone/objects/player/PlayerObject.h"
 #include "server/zone/objects/creature/CreatureObject.h"
-#include "templates/customization/AssetCustomizationManagerTemplate.h"
-#include "templates/SharedObjectTemplate.h"
-
+#include "server/zone/objects/tangible/components/ArmorColorPalettes.h"
 
 class ColorArmorSuiCallback : public SuiCallback {
 public:
+	// skillMod doubles as the client's color range, so its value also says whether
+	// this is the first window of a two step recolour.
+	static const int FIRSTWINDOW = 255;
+	static const int SECONDWINDOW = 254;
+
 	ColorArmorSuiCallback(ZoneServer* serv) : SuiCallback(serv) {
 	}
 
@@ -30,6 +33,9 @@ public:
 			return;
 
 		if (!creature->isPlayerCreature())
+			return;
+
+		if (args->size() < 1)
 			return;
 
 		SuiColorBox* cBox = cast<SuiColorBox*>(sui);
@@ -54,43 +60,42 @@ public:
 			armorRehueTano->setCustomizationVariable(palette, index, true);
 		}
 
-		// Ghosts: armor has two palette slots (primary and secondary). The colour
-		// window only ever edited one of them, so after the last palette is set ask
-		// for the other one too - the player can cancel to keep a single colour.
-		String nextPalette;
+		if (cBox->getSkillMod() != FIRSTWINDOW)
+			return;
 
-		String appearanceFilename = armorRehueTano->getObjectTemplate()->getAppearanceFilename();
+		// Ghosts: armor has a second palette slot (primary and secondary). The colour
+		// menu only ever opened one of them, so offer the next palette after the first
+		// colour is picked - the player can cancel to keep a single colour.
+		VectorMap<String, Reference<CustomizationVariable*> > variables;
+		ArmorColorPalettes::resolve(armorRehueTano->getObjectTemplate(), variables);
 
-		if (!appearanceFilename.isEmpty()) {
-			VectorMap<String, Reference<CustomizationVariable*> > variables;
-			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
+		int palettePosition = -1;
 
-			if (variables.isEmpty() && appearanceFilename.endsWith(".sat")) {
-				String meshFilename = appearanceFilename.replaceAll(".sat", ".lmg");
-				AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(meshFilename.hashCode(), variables, false);
+		for (int i = 0; i < variables.size(); ++i) {
+			if (variables.elementAt(i).getKey() == palette) {
+				palettePosition = i;
+				break;
 			}
-
-			int palettePosition = -1;
-
-			for (int i = 0; i < variables.size(); ++i) {
-				if (variables.elementAt(i).getKey() == palette) {
-					palettePosition = i;
-					break;
-				}
-			}
-
-			if (variables.size() > 1 && palettePosition == variables.size() - 1)
-				nextPalette = variables.elementAt(0).getKey();
 		}
 
-		if (nextPalette.isEmpty())
+		if (palettePosition < 0 || variables.size() < 2)
+			return;
+
+		int nextPosition = palettePosition + 1;
+
+		if (nextPosition >= variables.size())
+			nextPosition = 0;
+
+		String nextPalette = variables.elementAt(nextPosition).getKey();
+
+		if (nextPalette == palette)
 			return;
 
 		ManagedReference<SuiColorBox*> secondBox = new SuiColorBox(creature, SuiWindowType::COLOR_ARMOR);
 		secondBox->setCallback(new ColorArmorSuiCallback(server));
 		secondBox->setColorPalette(nextPalette);
 		secondBox->setUsingObject(armorRehueTano);
-		secondBox->setSkillMod(255);
+		secondBox->setSkillMod(SECONDWINDOW);
 
 		ManagedReference<PlayerObject*> ghost = creature->getPlayerObject();
 

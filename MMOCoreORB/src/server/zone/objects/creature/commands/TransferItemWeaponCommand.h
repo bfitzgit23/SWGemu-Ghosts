@@ -59,24 +59,34 @@ public:
 			return GENERALERROR;
 		}
 
-		if (!objectToTransfer->checkContainerPermission(creature, ContainerPermissions::MOVECONTAINER))
+		const String templateName = objectToTransfer->getObjectTemplate() != nullptr ? objectToTransfer->getObjectTemplate()->getTemplateFileName() : String("unknown");
+
+		if (!objectToTransfer->checkContainerPermission(creature, ContainerPermissions::MOVECONTAINER)) {
+			creature->error("GhostsEquip: no MOVECONTAINER permission on " + templateName);
 			return GENERALERROR;
+		}
 
 		ManagedReference<SceneObject*> objectsParent = objectToTransfer->getParent().get();
 
-		if (objectsParent == nullptr)
+		if (objectsParent == nullptr) {
+			creature->error("GhostsEquip: item " + templateName + " has no parent");
 			return GENERALERROR;
+		}
 
-		if (!objectsParent->checkContainerPermission(creature, ContainerPermissions::MOVEOUT))
+		if (!objectsParent->checkContainerPermission(creature, ContainerPermissions::MOVEOUT)) {
+			creature->error("GhostsEquip: no MOVEOUT permission from parent of " + templateName);
 			return GENERALERROR;
+		}
 
 		if (!objectToTransfer->isWeaponObject() && !objectToTransfer->isInstrument() && !objectToTransfer->isFishingPoleObject()) {
 			creature->error("objectToTransfer is neither a weapon object nor an instrument/fishing pole in transferItemWeapon");
 			return GENERALERROR;
 		}
 
-		if (!objectToTransfer->isASubChildOf(creature))
+		if (!objectToTransfer->isASubChildOf(creature)) {
+			creature->error("GhostsEquip: " + templateName + " is not inside the player");
 			return GENERALERROR;
+		}
 
 		ManagedReference<SceneObject*> destinationObject = server->getZoneServer()->getObject(destinationID);
 
@@ -112,8 +122,10 @@ public:
 
 					ManagedReference<SceneObject*> objectToRemove = destinationObject->getSlottedObject(childArrangement);
 
-					if (!objectController->transferObject(objectToRemove, parent, -1, true, true))
+					if (!objectController->transferObject(objectToRemove, parent, -1, true, true)) {
+						creature->error("GhostsEquip: could not move the occupying item out of the way for " + templateName);
 						return GENERALERROR;
+					}
 
 					if (!objectController->transferObject(objectToTransfer, destinationObject, transferType, true)) {
 						objectController->transferObject(objectToRemove, destinationObject, transferType, true);
@@ -121,6 +133,7 @@ public:
 					}
 				}
 			} else if (transferPreProcess != 0) {
+				creature->error("GhostsEquip: canAddObject refused " + templateName + " code " + String::valueOf(transferPreProcess) + " '" + errorDescription + "'");
 				if (errorDescription.length() > 1)
 					creature->sendSystemMessage(errorDescription);
 
