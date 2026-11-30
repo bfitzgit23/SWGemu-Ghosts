@@ -1,3 +1,30 @@
+# Ghosts Patch Notes - 30 November 2026
+
+## Jedi Powers - Battle Meditation and Electric Judgment
+- Battle Meditation and Electric Judgment now work for Grand Master and Dark Lord
+  Jedi. The client never learned those powers from the skill boxes, so using them
+  answered "no such command" and nothing ever reached the server.
+- Battle Meditation heals wounds, HAM damage and battle fatigue across your group
+  and leaves a blessing on every member.
+- Electric Judgment I and II are live in single-target and cone form:
+  /electricJudgmentSingle1, /electricJudgmentCone1, /electricJudgmentSingle2,
+  /electricJudgmentCone2.
+
+## Force Power Animations
+- Both powers now animate. Their command scripts named animation clips the client
+  does not ship (force_lightning_1_particle_level_1, force_healing_1), so the
+  client discarded the whole CombatAction - no pose, no lightning.
+- Electric Judgment now plays the Force Lightning cast and Battle Meditation plays
+  the Force Channel pose.
+
+## Player City Shuttleports
+- A ticket bought at a player city's shuttleport now departs from that city.
+  Terminals fell back to the nearest static starport - often kilometres away -
+  whenever the city's own travel point had not registered yet.
+- Terminals resolve their point from their building, themselves or the using
+  player, register the city point on demand and force the ticket to depart from
+  that terminal, so the shuttle can be boarded where it was bought.
+
 # Ghosts Patch Notes - 25 November 2026
 
 ## Holocrons
