@@ -61,7 +61,7 @@ BattleMeditationCommand = {
 	-- the blessing left on every member of the meditation
 	duration = 300,
 	clientEffect = "clienteffect/pl_force_meditate_self.cef",
-	animationCRC = hashCode("force_healing_1"),
+	animationCRC = hashCode("force_channel"),
 	skillMods = {
 		{ "jedi_force_power_regen", 2 },
 		{ "force_luck", 10 },
