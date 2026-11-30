@@ -134,10 +134,7 @@ Vector3 DestroyMissionObjectiveImplementation::findValidSpawnPosition(Zone* zone
 		info(true) << "GhostsMission: no clear lair position after " << tries << " tries, using area centre " << newX << ", " << newY;
 	}
 
-	// Ghosts: `position` is kept in the swapped order checkSphereCollision expects
-	// (x, height, horizontal). Return world order (x, horizontal, height) so the
-	// mission waypoint and start position land where the lair actually spawns.
-	return Vector3(newX, newY, height);
+	return Vector3(newX, height, newY);
 }
 
 void DestroyMissionObjectiveImplementation::spawnLair() {
@@ -170,7 +167,7 @@ void DestroyMissionObjectiveImplementation::spawnLair() {
 
 	Locker wplocker(waypoint);
 
-	waypoint->setPosition(pos.getX(), 0, pos.getY());
+	waypoint->setPosition(pos.getX(), 0, pos.getZ());
 
 	wplocker.release();
 
@@ -178,7 +175,7 @@ void DestroyMissionObjectiveImplementation::spawnLair() {
 
 	Locker mlocker(mission);
 
-	mission->setStartPosition(pos.getX(), pos.getY());
+	mission->setStartPosition(pos.getX(), pos.getZ());
 
 	mlocker.release();
 

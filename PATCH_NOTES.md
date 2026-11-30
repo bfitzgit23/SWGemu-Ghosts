@@ -1,5 +1,14 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Mission Waypoints & Two-Colour Armor
+- Destroy missions: when a lair spawned, the mission waypoint and stored start
+  position were given the terrain *height* as their ground coordinate, so the
+  waypoint landed hundreds of metres from the lair. Waypoint, start position and
+  lair now all use the ground coordinate.
+- Armor colour: the colour window only edited one palette. It now offers the
+  second palette after the first, so two-tone armor can have both slots
+  recoloured (cancel to keep one colour).
+
 ## Marksman & Survival Knife Certifications (the live table)
 - The earlier certification fix edited the skill table inside a TRE archive, but
   this server loads a loose `MMOCoreORB/bin/datatables/skill/skills.iff` that
