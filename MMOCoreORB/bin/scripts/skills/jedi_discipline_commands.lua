@@ -192,7 +192,7 @@ force_discipline_powers_novice = {
 	 speciesRequired = {},
 	 jediStateRequired = 2,
 	 skillAbility = {},
-	 commands = { "animalScare", "jediMindTrick", "battleMeditation" },
+	 commands = { "animalScare", "jediMindTrick", "battleMeditation", "electricJudgmentSingle1", "electricJudgmentCone1", "electricJudgmentSingle2", "electricJudgmentCone2" },
 	 skillModifiers = {
 		{ "private_jedi_difficulty", 50 },
 		{ "jedi_force_power_max", 200 },

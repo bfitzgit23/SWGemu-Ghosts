@@ -39,7 +39,7 @@ jedi_grand_master_novice = {
 	statsRequired = {},
 	speciesRequired = {},
 	skillAbility = {},
-	commands = { "electricJudgmentSingle1", "electricJudgmentCone1", "battleMeditation" },
+	commands = {},
 
 	apprenticeshipsRequired = 0,
 	jediStateRequired = 0,
@@ -93,8 +93,7 @@ jedi_grand_master_master = {
 	statsRequired = {},
 	speciesRequired = {},
 	skillAbility = {},
-	commands = { "electricJudgmentSingle1", "electricJudgmentCone1",
-		"electricJudgmentSingle2", "electricJudgmentCone2", "battleMeditation" },
+	commands = {},
 
 	apprenticeshipsRequired = 0,
 	jediStateRequired = 0,
@@ -143,7 +142,7 @@ jedi_dark_lord_novice = {
 	statsRequired = {},
 	speciesRequired = {},
 	skillAbility = {},
-	commands = { "electricJudgmentSingle1", "electricJudgmentCone1", "battleMeditation" },
+	commands = {},
 
 	apprenticeshipsRequired = 0,
 	jediStateRequired = 0,
@@ -197,8 +196,7 @@ jedi_dark_lord_master = {
 	statsRequired = {},
 	speciesRequired = {},
 	skillAbility = {},
-	commands = { "electricJudgmentSingle1", "electricJudgmentCone1",
-		"electricJudgmentSingle2", "electricJudgmentCone2", "battleMeditation" },
+	commands = {},
 
 	apprenticeshipsRequired = 0,
 	jediStateRequired = 0,
