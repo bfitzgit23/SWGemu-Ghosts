@@ -107,8 +107,7 @@ ForceLightningCone2Command = {
 		)
 	},
 
-	animation = "force_lightning_1_arc_particle_level_3",
-	animType = GENERATE_INTENSITY,
+	animation = "force_lightning",
 	combatSpam = "forcelightningcone2",
 
 		dotEffects = {

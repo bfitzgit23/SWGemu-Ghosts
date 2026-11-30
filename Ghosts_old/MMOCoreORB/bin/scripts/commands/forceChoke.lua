@@ -54,8 +54,7 @@ ForceChokeCommand = {
 
 
 
-	animation = "force_choke_1_particle_level_1",
-	animType = GENERATE_INTENSITY,
+	animation = "force_choke",
 	combatSpam = "forcechoke",
 	poolsToDamage = HEALTH_ATTRIBUTE,
 	damageType = LIGHTSABER_DAMAGE,

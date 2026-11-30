@@ -53,8 +53,7 @@ ForceLightningCone1Command = {
 	coneAction = true,
 	visMod = 25,
 
-	animation = "force_lightning_1_arc_particle_level_1",
-	animType = GENERATE_INTENSITY,
+	animation = "force_lightning",
 
 	combatSpam = "forcelightningcone1",
 
