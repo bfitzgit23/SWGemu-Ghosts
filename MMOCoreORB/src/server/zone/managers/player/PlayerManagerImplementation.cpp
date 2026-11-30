@@ -2693,6 +2693,31 @@ int PlayerManagerImplementation::awardExperience(CreatureObject* player, const S
 }
 
 void PlayerManagerImplementation::sendLoginMessage(CreatureObject* creature) {
+
+	// GhostsDebug: what is in the hands at login - a weapon the client cannot draw
+	// still holds the slot and silently blocks every later equip.
+	{
+		String ghostsSlotNames[] = { "hold_r", "hold_l", "ghost", "inventory" };
+		StringBuffer ghostsSlots;
+
+		ghostsSlots << "GhostsDebug login slots for " << creature->getDisplayedName() << ":";
+
+		for (int i = 0; i < 4; ++i) {
+			SceneObject* ghostsSlotted = creature->getSlottedObject(ghostsSlotNames[i]);
+
+			ghostsSlots << " " << ghostsSlotNames[i] << "=";
+
+			if (ghostsSlotted == nullptr) {
+				ghostsSlots << "none";
+				continue;
+			}
+
+			ghostsSlots << ghostsSlotted->getDisplayedName() << "(" << (ghostsSlotted->getObjectTemplate() != nullptr ? ghostsSlotted->getObjectTemplate()->getTemplateFileName() : String("unknown")) << ")";
+		}
+
+		info(true) << ghostsSlots.toString();
+	}
+
 	String motd = server->getLoginMessage();
 
 	ChatSystemMessage* csm = new ChatSystemMessage(UnicodeString(motd), ChatSystemMessage::DISPLAY_CHATONLY);

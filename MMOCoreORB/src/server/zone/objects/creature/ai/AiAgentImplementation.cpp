@@ -3498,6 +3498,23 @@ int AiAgentImplementation::setDestination() {
 			clearPatrolPoints();
 
 			if (followCopy == nullptr) {
+				// Ghosts: a pet whose follow object was dropped (stored and called, peace
+				// after combat, zone transfer) used to path back to the spot it spawned
+				// on - a Fambaa crossing half the map to its old lair. A pet stays with
+				// its owner instead.
+				if (isPet()) {
+					ManagedReference<CreatureObject*> ghostsPetOwner = getLinkedCreature().get();
+
+					if (ghostsPetOwner != nullptr) {
+						info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
+
+						setFollowObject(ghostsPetOwner);
+						storeFollowObject();
+
+						break;
+					}
+				}
+
 				setMovementState(AiAgent::PATHING_HOME);
 				break;
 			}

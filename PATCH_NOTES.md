@@ -1,5 +1,18 @@
 # Ghosts Patch Notes - 30 November 2026
 
+## Pets Stay With You & Two-Handed Weapon Swaps
+- Pets: a creature handler pet whose follow target was dropped (store and
+  call, peace after combat, zone change) fell back to `PATHING_HOME` and
+  walked to its stored spawn point - a Fambaa crossing half the map to its
+  old lair. A pet with no follow object now follows its owner again.
+- Weapons: equipping a rifle or carbine only emptied `hold_r` when swapping
+  out the occupying weapon, but a two-handed weapon claims `hold_r` and
+  `hold_l`, so anything in the left hand made the swap fail. Every slot the
+  weapon claims is now cleared, and the displaced weapons are put back if the
+  swap still cannot complete. Pistols, knives and knucklers are unchanged.
+- Diagnostics kept in the tree: the login message lists what is in `hold_r`/
+  `hold_l`, and `transferItemWeapon` logs each request plus the exact refusal
+  reason, because weapons could not be equipped without a trace.
 ## Mission Waypoints & Two-Colour Armor
 - Destroy missions: when a lair spawned, the mission waypoint and stored start
   position were given the terrain *height* as their ground coordinate, so the

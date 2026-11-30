@@ -46,6 +46,7 @@ public:
 		float unknown2 = tokenizer.getFloatToken();
 		float unknown3 = tokenizer.getFloatToken();
 
+		creature->info(true) << "GhostsEquip: transferItemWeapon request from " << creature->getDisplayedName() << " destination=" << destinationID << " type=" << transferType << " item=" << target;
 		ManagedReference<TradeSession*> tradeContainer = creature->getActiveSession(SessionFacadeType::TRADE).castTo<TradeSession*>();
 
 		if (tradeContainer != nullptr) {
@@ -115,22 +116,47 @@ public:
 			int transferPreProcess = destinationObject->canAddObject(objectToTransfer, transferType, errorDescription);
 
 			if (transferPreProcess == TransferErrorCode::SLOTOCCUPIED) {
-				int arrangementSize = objectToTransfer->getArrangementDescriptorSize();
+				// Ghosts: a rifle needs both hands, a pistol or a knuckler only the right
+				// one. Free every slot the weapon claims, not just the first, and put
+				// the occupants back if the weapon still cannot go in.
+				int arrangementGroup = transferType - 4;
+				const Vector<String>* descriptors = objectToTransfer->getArrangementDescriptorSize() > arrangementGroup ? objectToTransfer->getArrangementDescriptor(arrangementGroup) : nullptr;
 
-				if (arrangementSize > 0) {
-					const String& childArrangement = objectToTransfer->getArrangementDescriptor(0)->get(0);
+				Vector<ManagedReference<SceneObject*>> movedOut;
+				bool blocked = false;
 
-					ManagedReference<SceneObject*> objectToRemove = destinationObject->getSlottedObject(childArrangement);
+				if (descriptors != nullptr) {
+					for (int i = 0; i < descriptors->size(); ++i) {
+						ManagedReference<SceneObject*> occupant = destinationObject->getSlottedObject(descriptors->get(i));
 
-					if (!objectController->transferObject(objectToRemove, parent, -1, true, true)) {
-						creature->error("GhostsEquip: could not move the occupying item out of the way for " + templateName);
-						return GENERALERROR;
+						if (occupant == nullptr || occupant == objectToTransfer)
+							continue;
+
+						if (!objectController->transferObject(occupant, parent, -1, true, true)) {
+							blocked = true;
+							break;
+						}
+
+						movedOut.add(occupant);
 					}
+				}
 
-					if (!objectController->transferObject(objectToTransfer, destinationObject, transferType, true)) {
-						objectController->transferObject(objectToRemove, destinationObject, transferType, true);
-						return GENERALERROR;
-					}
+				if (blocked) {
+					for (int i = 0; i < movedOut.size(); ++i)
+						objectController->transferObject(movedOut.get(i), destinationObject, transferType, true);
+
+					creature->error("GhostsEquip: could not move the occupying item out of the way for " + templateName);
+
+					return GENERALERROR;
+				}
+
+				if (!objectController->transferObject(objectToTransfer, destinationObject, transferType, true)) {
+					for (int i = 0; i < movedOut.size(); ++i)
+						objectController->transferObject(movedOut.get(i), destinationObject, transferType, true);
+
+					creature->error("GhostsEquip: swap transfer refused for " + templateName);
+
+					return GENERALERROR;
 				}
 			} else if (transferPreProcess != 0) {
 				creature->error("GhostsEquip: canAddObject refused " + templateName + " code " + String::valueOf(transferPreProcess) + " '" + errorDescription + "'");
