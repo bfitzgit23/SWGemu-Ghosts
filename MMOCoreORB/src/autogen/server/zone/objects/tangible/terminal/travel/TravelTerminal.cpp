@@ -87,6 +87,26 @@ PlanetTravelPoint* TravelTerminal::getPlanetTravelPoint() {
 	}
 }
 
+PlanetTravelPoint* TravelTerminal::resolveTravelPoint() {
+	TravelTerminalImplementation* _implementation = static_cast<TravelTerminalImplementation*>(_getImplementation());
+	if (unlikely(_implementation == NULL)) {
+		throw ObjectNotLocalException(this);
+
+	} else {
+		return _implementation->resolveTravelPoint();
+	}
+}
+
+PlanetTravelPoint* TravelTerminal::resolveTravelPointFor(CreatureObject* player) {
+	TravelTerminalImplementation* _implementation = static_cast<TravelTerminalImplementation*>(_getImplementation());
+	if (unlikely(_implementation == NULL)) {
+		throw ObjectNotLocalException(this);
+
+	} else {
+		return _implementation->resolveTravelPointFor(player);
+	}
+}
+
 DistributedObjectServant* TravelTerminal::_getImplementation() {
 
 	 if (!_updated) _updated = true;
@@ -242,18 +262,8 @@ void TravelTerminalImplementation::initializeTransientMembers() {
 }
 
 PlanetTravelPoint* TravelTerminalImplementation::getPlanetTravelPoint() {
-	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		Zone 
-	if (planetTravelPoint)	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		 return planetTravelPoint;
-	return planetTravelPoint;
-	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		Zone zone = getZone();
-	ManagedReference<Zone* > zone = getZone();
-	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		return 
-	if (zone){
-	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  			planetTravelPoint = zone.getPlanetManager().getNearestPlanetTravelPoint(this);
-	planetTravelPoint = zone->getPlanetManager()->getNearestPlanetTravelPoint(_this.getReferenceUnsafeStaticCast());
-}
-	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		return planetTravelPoint;
-	return planetTravelPoint;
+	// server/zone/objects/tangible/terminal/travel/TravelTerminal.idl():  		return resolveTravelPoint();
+	return resolveTravelPoint();
 }
 
 /*

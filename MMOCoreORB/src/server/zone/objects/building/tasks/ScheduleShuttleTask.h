@@ -79,7 +79,7 @@ public:
 			planetManager->scheduleShuttle(strongShuttle, PlanetManager::SHUTTLEPORT);
 
 			info() << "Registered player-city travel point '" << cityRegion->getCityRegionName()
-				<< "' (interplanetary) in zone " << zoneName << "; shuttle " << strongShuttle->getObjectID();
+				<< "' (interplanetary) in zone " << zoneName << " at " << arrivalVector.toString() << "; shuttle " << strongShuttle->getObjectID();
 		} else {
 			Reference<PlanetTravelPoint*> travelPoint = planetManager->getNearestPlanetTravelPoint(strongShuttle);
 

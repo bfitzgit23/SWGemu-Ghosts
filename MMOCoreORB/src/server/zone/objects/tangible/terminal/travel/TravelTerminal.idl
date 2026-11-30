@@ -49,15 +49,21 @@ class TravelTerminal extends Terminal {
 	@local
 	@dirty
 	public PlanetTravelPoint getPlanetTravelPoint() {
-		if (planetTravelPoint)
-		    return planetTravelPoint;
-
-		Zone zone = getZone();
-
-		if (zone) {
-			planetTravelPoint = zone.getPlanetManager().getNearestPlanetTravelPoint(this);
-		}
-
-		return planetTravelPoint;
+		return resolveTravelPoint();
 	}
+
+	/**
+	 * Resolve the travel point for this terminal. Called on every use and on
+	 * every ticket purchase so player-city points registered after boot are
+	 * picked up and a city shuttleport always sells tickets for its own city.
+	 */
+	@local
+	public native PlanetTravelPoint resolveTravelPoint();
+
+	/**
+	 * Same as resolveTravelPoint(), used from the ticket purchase to resolve the
+	 * city through the player using the terminal.
+	 */
+	@local
+	public native PlanetTravelPoint resolveTravelPointFor(CreatureObject player);
 }

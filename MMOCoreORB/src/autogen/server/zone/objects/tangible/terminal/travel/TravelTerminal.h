@@ -102,6 +102,19 @@ public:
 	 */
 	PlanetTravelPoint* getPlanetTravelPoint();
 
+	/**
+	 * Resolve the travel point for this terminal. Called on every use and on
+	 * every ticket purchase so player-city points registered after boot are
+	 * picked up and a city shuttleport always sells tickets for its own city.
+	 */
+	PlanetTravelPoint* resolveTravelPoint();
+
+	/**
+	 * Same as resolveTravelPoint(), used from the ticket purchase to resolve the
+	 * city through the player using the terminal.
+	 */
+	PlanetTravelPoint* resolveTravelPointFor(CreatureObject* player);
+
 	DistributedObjectServant* _getImplementation();
 	DistributedObjectServant* _getImplementationForRead() const;
 
@@ -157,6 +170,19 @@ public:
 	 * NOTE: Resolution of the planetTravelPoint is delayed so the PlanetTravelPoints can get properly updated as objects load
 	 */
 	PlanetTravelPoint* getPlanetTravelPoint();
+
+	/**
+	 * Resolve the travel point for this terminal. Called on every use and on
+	 * every ticket purchase so player-city points registered after boot are
+	 * picked up and a city shuttleport always sells tickets for its own city.
+	 */
+	PlanetTravelPoint* resolveTravelPoint();
+
+	/**
+	 * Same as resolveTravelPoint(), used from the ticket purchase to resolve the
+	 * city through the player using the terminal.
+	 */
+	PlanetTravelPoint* resolveTravelPointFor(CreatureObject* player);
 
 	WeakReference<TravelTerminal*> _this;
 

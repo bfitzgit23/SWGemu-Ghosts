@@ -11,6 +11,7 @@
 #include "server/zone/objects/region/CityRegion.h"
 #include "server/zone/objects/transaction/TransactionLog.h"
 #include "server/zone/objects/player/sui/callbacks/TravelCouponUseSuiCallback.h"
+#include "server/zone/objects/tangible/terminal/travel/TravelTerminal.h"
 
 class PurchaseTicketCommand : public QueueCommand {
 public:
@@ -94,6 +95,25 @@ public:
 		departurePoint = departurePoint.replaceAll("_", " ");
 		arrivalPlanet = arrivalPlanet.replaceAll("_", " ");
 		arrivalPoint = arrivalPoint.replaceAll("_", " ");
+
+		// The client can echo a stale departure (for example a static outpost
+		// elsewhere on the planet) when a player-city travel point was not yet
+		// registered. The ticket must always depart from the travel point
+		// served by the terminal the player is standing at.
+		TravelTerminal* terminal = cast<TravelTerminal*>(travelTerminal);
+
+		if (terminal != nullptr) {
+			PlanetTravelPoint* originPoint = terminal->resolveTravelPointFor(creature);
+
+			if (originPoint != nullptr) {
+				if (originPoint->getPointName() != departurePoint || originPoint->getPointZone() != departurePlanet)
+					info(true) << "[GHOSTS-TRAVEL] purchase: departure " << departurePlanet << "/" << departurePoint
+						<< " corrected to terminal point " << originPoint->getPointZone() << "/" << originPoint->getPointName();
+
+				departurePlanet = originPoint->getPointZone();
+				departurePoint = originPoint->getPointName();
+			}
+		}
 
 		auto zoneServer = server->getZoneServer();
 
