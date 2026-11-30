@@ -21,6 +21,8 @@ public:
 
 	int doQueueCommand(CreatureObject* creature, const uint64& target, const UnicodeString& arguments) const {
 
+		creature->info(true) << "GhostsEquip: transferItemWeapon request from " << creature->getDisplayedName() << " target=" << target << " arguments=" << arguments.toString();
+
 		if (!checkStateMask(creature))
 			return INVALIDSTATE;
 
@@ -46,7 +48,6 @@ public:
 		float unknown2 = tokenizer.getFloatToken();
 		float unknown3 = tokenizer.getFloatToken();
 
-		creature->info(true) << "GhostsEquip: transferItemWeapon request from " << creature->getDisplayedName() << " destination=" << destinationID << " type=" << transferType << " item=" << target;
 		ManagedReference<TradeSession*> tradeContainer = creature->getActiveSession(SessionFacadeType::TRADE).castTo<TradeSession*>();
 
 		if (tradeContainer != nullptr) {
@@ -125,6 +126,11 @@ public:
 				Vector<ManagedReference<SceneObject*>> movedOut;
 				bool blocked = false;
 
+				auto ghostsRestoreSlots = [&]() {
+					for (int i = 0; i < movedOut.size(); ++i)
+						objectController->transferObject(movedOut.get(i), destinationObject, transferType, true);
+				};
+
 				if (descriptors != nullptr) {
 					for (int i = 0; i < descriptors->size(); ++i) {
 						ManagedReference<SceneObject*> occupant = destinationObject->getSlottedObject(descriptors->get(i));
@@ -142,8 +148,7 @@ public:
 				}
 
 				if (blocked) {
-					for (int i = 0; i < movedOut.size(); ++i)
-						objectController->transferObject(movedOut.get(i), destinationObject, transferType, true);
+					ghostsRestoreSlots();
 
 					creature->error("GhostsEquip: could not move the occupying item out of the way for " + templateName);
 
@@ -151,8 +156,7 @@ public:
 				}
 
 				if (!objectController->transferObject(objectToTransfer, destinationObject, transferType, true)) {
-					for (int i = 0; i < movedOut.size(); ++i)
-						objectController->transferObject(movedOut.get(i), destinationObject, transferType, true);
+					ghostsRestoreSlots();
 
 					creature->error("GhostsEquip: swap transfer refused for " + templateName);
 

@@ -3427,6 +3427,12 @@ int AiAgentImplementation::setDestination() {
 
 	switch (stateCopy) {
 		case AiAgent::OBLIVIOUS:
+			// Ghosts: this is how a pet used to walk back to its spawn point - a pet has
+			// no territory to return to. STAY is unaffected: it pins home to where the
+			// pet already stands, so the range check below would hold it anyway.
+			if (isPet())
+				break;
+
 			if (!(creatureBitmask & ObjectFlag::EVENTCONTROL) && !(creatureBitmask & ObjectFlag::STATIONARY) && !homeLocation.isInRange(asAiAgent(), 1.0f)) {
 				homeLocation.setReached(false);
 				setMovementState(AiAgent::PATHING_HOME);
@@ -3446,6 +3452,19 @@ int AiAgentImplementation::setDestination() {
 		}
 		case AiAgent::LEASHING:
 			clearPatrolPoints();
+
+			// Ghosts: the leash of a pet ends at its owner, not at the spawn point.
+			if (isPet()) {
+				ManagedReference<CreatureObject*> ghostsLeashOwner = getLinkedCreature().get();
+
+				if (ghostsLeashOwner != nullptr) {
+					setFollowObject(ghostsLeashOwner);
+					storeFollowObject();
+					setMovementState(AiAgent::FOLLOWING);
+
+					break;
+				}
+			}
 
 			if (!homeLocation.isInRange(asAiAgent(), 4.0f)) {
 				homeLocation.setReached(false);
@@ -3506,12 +3525,13 @@ int AiAgentImplementation::setDestination() {
 					ManagedReference<CreatureObject*> ghostsPetOwner = getLinkedCreature().get();
 
 					if (ghostsPetOwner != nullptr) {
-						info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
+						if (getFollowObject().get() != ghostsPetOwner)
+							info(true) << "GhostsPet: " << getDisplayedName() << " has no follow object, following its owner " << ghostsPetOwner->getDisplayedName();
 
 						setFollowObject(ghostsPetOwner);
 						storeFollowObject();
 
-						break;
+						break; // no PATHING_HOME for a pet, even while retreating
 					}
 				}
 
