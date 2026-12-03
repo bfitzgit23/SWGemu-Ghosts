@@ -83,6 +83,7 @@ includeFile("thug/wookiee_brawler.lua")
 -- gatekeeper_conversation.lua, holocron.lua, and master_trial.lua and must be
 -- registered before those screenplays run.
 includeFile("thug/the_false_sith.lua")
+includeFile("thug/force_trained_archaist_300.lua")
 includeFile("thug/revan_dark_lord_novice.lua")
 includeFile("thug/revan_grand_master_novice.lua")
 includeFile("thug/revan_dark_lord.lua")

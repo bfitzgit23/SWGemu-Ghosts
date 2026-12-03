@@ -26,6 +26,7 @@ revan = Creature:new {
 	creatureBitmask = KILLER + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
+	outfit = "revan_outfit",
 	templates = {"object/mobile/som/blackguard_wilder.iff"},
 	lootGroups = {
 		{
@@ -51,7 +52,8 @@ revan = Creature:new {
 			lootChance = 10000000  -- 100% drop chance
 		},
 	},
-	weapons = {"dark_jedi_weapons_gen4"},
+	primaryWeapon = "object/weapon/melee/sword/crafted_saber/sword_lightsaber_one_handed_gen4.iff",
+	secondaryWeapon = "object/weapon/melee/sword/crafted_saber/sword_lightsaber_one_handed_gen4.iff",
 	reactionStf = "@npc_reaction/slang",
 	attacks = merge(lightsabermaster,forcepowermaster)
 }

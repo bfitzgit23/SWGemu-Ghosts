@@ -26,6 +26,7 @@ registerScreenPlay("DarkEnclaveKnight", false)
 
 local POLL_MS    = 5000
 local WAVE_DELAY = 15000
+local TRIAL_COOLDOWN = 24 * 60 * 60  -- one Knight trial per player per 24 hours
 
 local WAVE_TEMPLATES = {
     "trial_guardian_wave1",
@@ -111,9 +112,48 @@ function DarkEnclaveKnight:onTrialAccept(pPlayer)
         return
     end
 
+    local lastStarted = tonumber(rsd(pPlayer, "knight_trial_last_started")) or 0
+    local now = os.time()
+
     local wave = readData(playerKey(pPlayer, "wave"))
     if wave ~= nil and wave > 0 then
-        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Dark Arbiter]: Your trial is already underway. Find your opponent and finish it.")
+        local mobID = tonumber(readData(playerKey(pPlayer, "mob_id"))) or 0
+        local pMob = nil
+        if mobID > 0 then
+            pMob = getSceneObject(mobID)
+        end
+
+        local acceptedAt = tonumber(rsd(pPlayer, "knight_trial_accepted_at")) or 0
+        local waveElapsed = now - lastStarted
+        local lostMob = (mobID > 0) and (pMob == nil) and (lastStarted == 0 or waveElapsed >= TRIAL_COOLDOWN)
+        local lostPendingSpawn = (mobID == 0) and (acceptedAt == 0 or (now - acceptedAt) > 60)
+        local stale = lostMob or lostPendingSpawn
+
+        if not stale then
+            CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Dark Arbiter]: Your trial is already underway. Find your opponent and finish it.")
+            return
+        end
+
+        local pGhost = CreatureObject(pPlayer):getPlayerObject()
+        if pGhost ~= nil then
+            local wpID = readData(playerKey(pPlayer, "waypoint_id"))
+            if wpID ~= nil and wpID ~= 0 then
+                PlayerObject(pGhost):removeWaypoint(wpID, true)
+            end
+        end
+
+        writeData(playerKey(pPlayer, "waypoint_id"), 0)
+        writeData(playerKey(pPlayer, "wave"), 0)
+        writeData(playerKey(pPlayer, "mob_id"), 0)
+        wsd(pPlayer, "knight_trial_accepted_at", "0")
+        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Dark Arbiter]: Your previous trial has lapsed. You may begin again.")
+    end
+
+    local elapsed = now - lastStarted
+    if lastStarted > 0 and elapsed < TRIAL_COOLDOWN then
+        local remaining = TRIAL_COOLDOWN - elapsed
+        local hours = math.ceil(remaining / 3600)
+        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Dark Arbiter]: The trial may only be attempted once every 24 hours. Try again in " .. hours .. " hour(s).")
         return
     end
 
@@ -121,6 +161,7 @@ function DarkEnclaveKnight:onTrialAccept(pPlayer)
 
     writeData(playerKey(pPlayer, "wave"), 1)
     writeData(playerKey(pPlayer, "mob_id"), 0)
+    wsd(pPlayer, "knight_trial_accepted_at", tostring(now))
 
     CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Dark Arbiter]: Step forward, " .. name .. ". The dark side does not grant rank - it is taken. Four shadows await you. Destroy them. Claim what is yours.")
     createEvent(2000, "DarkEnclaveKnight", "doSpawnWave", pPlayer, "1")
@@ -144,6 +185,10 @@ function DarkEnclaveKnight:doSpawnWave(pPlayer, params)
         CreatureObject(pPlayer):sendSystemMessage("\\#FF4444 Trial error: could not spawn wave " .. waveNum .. ". Contact an admin.")
         writeData(playerKey(pPlayer, "wave"), 0)
         return
+    end
+
+    if waveNum == 1 then
+        wsd(pPlayer, "knight_trial_last_started", tostring(os.time()))
     end
 
     SceneObject(pMob):setCustomObjectName(name)

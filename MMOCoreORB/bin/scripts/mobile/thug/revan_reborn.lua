@@ -1,21 +1,21 @@
 -- Revan Reborn - Phase 2 Master Trial Boss
--- 75% stronger than revan_clone
--- Double crystal loot groups
+-- Final-trial version of Revan: hits harder and resists more than the phase 1
+-- trial clone (revan_clone_trial), with double crystal loot groups
 
 revan_reborn = Creature:new {
 	customName = "Revan (Reborn)",
 	socialGroup = "dark_jedi",
 	pvpFaction = "",
 	faction = "",
-	level = 525,                      -- 300 * 1.75
-	chanceHit = 52.50,                -- 30.00 * 1.75
-	damageMin = 3150,                 -- 1800 * 1.75
-	damageMax = 5793,                 -- 3310 * 1.75
-	baseXp = 487358,                  -- 278490 * 1.75
-	baseHAM = 736750,                 -- 421000 * 1.75
-	baseHAMmax = 1036000,             -- 592000 * 1.75
+	level = 525,
+	chanceHit = 52.50,
+	damageMin = 3150,
+	damageMax = 5793,
+	baseXp = 487358,
+	baseHAM = 736750,
+	baseHAMmax = 1036000,
 	armor = 3,
-	resists = {79,79,79,79,79,79,79,79,79},  -- 45 * 1.75 capped at 80
+	resists = {79,79,79,79,79,79,79,79,79},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -29,7 +29,8 @@ revan_reborn = Creature:new {
 	creatureBitmask = KILLER + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	templates = {"object/mobile/dressed_dark_jedi_human_male_01.iff"},
+	outfit = "revan_outfit",
+	templates = {"object/mobile/som/blackguard_wilder.iff"},
 	lootGroups = {
 		{
 			groups = {
@@ -67,7 +68,8 @@ revan_reborn = Creature:new {
 			lootChance = 10000000
 		},
 	},
-	weapons = {"dark_jedi_weapons_gen4"},
+	primaryWeapon = "object/weapon/melee/sword/crafted_saber/sword_lightsaber_one_handed_gen4.iff",
+	secondaryWeapon = "object/weapon/melee/sword/crafted_saber/sword_lightsaber_one_handed_gen4.iff",
 	reactionStf = "@npc_reaction/slang",
 	attacks = merge(lightsabermaster)
 }

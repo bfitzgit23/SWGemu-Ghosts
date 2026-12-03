@@ -30,6 +30,10 @@ local function sendForceMessage(pCreature, msg)
     CreatureObject(pCreature):sendSystemMessage("\\#FFFF00[The Force] \\#FFFFFF" .. msg)
 end
 
+-- Defined with the ambusher content near the end of this file; the consume
+-- path runs from this scope too, so it needs a forward declaration.
+local spawn_holocron_searcher
+
 -- Ghosts: a consumed holocron also replenishes the user's Force power, but at
 -- most once an hour, so holocrons cannot be chained into an endless refill.
 local HOLOCRON_FORCE_COOLDOWN_KEY = "used_holocron"
@@ -99,6 +103,12 @@ local function holocron_consume_for_force(pCreature, pTarget)
     CreatureObject(pCreature):addCooldown(HOLOCRON_FORCE_COOLDOWN_KEY, HOLOCRON_FORCE_COOLDOWN_MILI)
     CreatureObject(pCreature):sendSystemMessage("@jedi_spam:holocron_force_replenish")
     sendForceMessage(pCreature, "The holocron's lingering power flows into you and your Force is restored.")
+
+    local status = rsd(pCreature, "jedi_status")
+    if status == "knight" or status == "master" then
+        spawn_holocron_searcher(pCreature, 0)
+    end
+
     return true
 end
 
@@ -692,6 +702,43 @@ function HolocronJedi:searcherAttack(pSearcher, params)
     end
 end
 
+-- The ambusher is a level 300 Force user. Keep it on a dedicated template so
+-- the level 90 force_trained_archaist used by ordinary world spawns does not
+-- change. The dialogue cycles for the longer knight/master study chains.
+local HOLOCRON_SEARCHER_LINES = {
+    [1]  = "My master requires that artifact! Hand it over or die!",
+    [2]  = "You dabble with forces you do not understand. Surrender the holocron!",
+    [3]  = "The dark side stirs within you... my master has taken notice.",
+    [4]  = "You grow bolder. My master grows impatient. This ends now!",
+    [5]  = "I can feel the Force awakening in you. That makes you dangerous - and dead.",
+    [6]  = "Half way there, fool. You will never reach the Gatekeeper.",
+    [7]  = "My master says you are closer than any before you. He also says you must be destroyed.",
+    [8]  = "You persist. Impressive. Futile, but impressive.",
+    [9]  = "One more and you reach him. I cannot allow that!",
+    [10] = "You have done it... but my master sends one final hunter. Do not think you are safe yet.",
+}
+
+function spawn_holocron_searcher(pCreature, index)
+    if pCreature == nil then return end
+
+    local zoneName = SceneObject(pCreature):getZoneName()
+    if zoneName == nil or zoneName == "" then return end
+
+    local px = SceneObject(pCreature):getWorldPositionX()
+    local py = SceneObject(pCreature):getWorldPositionY()
+    local pz = SceneObject(pCreature):getWorldPositionZ()
+
+    local lineIndex = ((index - 1) % #HOLOCRON_SEARCHER_LINES) + 1
+    local dialogue = HOLOCRON_SEARCHER_LINES[lineIndex] or "You will not reach the Gatekeeper!"
+
+    local pSearcher = spawnMobile(zoneName, "force_trained_archaist_300", 0, px + 20, pz, py, 180, 0)
+    if pSearcher ~= nil then
+        SceneObject(pSearcher):setCustomObjectName("Dark Side Artifact Searcher")
+        createEvent(1500, "HolocronJedi", "searcherAttack", pSearcher,
+            tostring(SceneObject(pCreature):getObjectID()) .. "|" .. dialogue)
+    end
+end
+
 function holocron_use_for_studies(pCreature, pTarget)
     if pCreature == nil then return end
 
@@ -711,19 +758,6 @@ function holocron_use_for_studies(pCreature, pTarget)
         SceneObject(pTarget):destroyObjectFromWorld()
         holocron_replenish_force(pCreature)
 
-        local searcherLines = {
-            [1]  = "My master requires that artifact! Hand it over or die!",
-            [2]  = "You dabble with forces you do not understand. Surrender the holocron!",
-            [3]  = "The dark side stirs within you... my master has taken notice.",
-            [4]  = "You grow bolder. My master grows impatient. This ends now!",
-            [5]  = "I can feel the Force awakening in you. That makes you dangerous - and dead.",
-            [6]  = "Half way there, fool. You will never reach the Gatekeeper.",
-            [7]  = "My master says you are closer than any before you. He also says you must be destroyed.",
-            [8]  = "You persist. Impressive. Futile, but impressive.",
-            [9]  = "One more and you reach him. I cannot allow that!",
-            [10] = "You have done it... but my master sends one final hunter. Do not think you are safe yet.",
-        }
-
         if used < 10 then
             sendForceMessage(pCreature, "You study the holocron carefully. Ancient knowledge flows through you. (" .. used .. "/10)")
             if used == 3 then
@@ -738,23 +772,7 @@ function holocron_use_for_studies(pCreature, pTarget)
             sendForceMessage(pCreature, "Something profound shifts within you. You have absorbed all you can for now. Seek the Gatekeeper.")
         end
 
-        local zoneName = SceneObject(pCreature):getZoneName()
-        if zoneName ~= nil and zoneName ~= "" then
-            local px = SceneObject(pCreature):getWorldPositionX()
-            local py = SceneObject(pCreature):getWorldPositionY()
-            local dialogue = searcherLines[used] or "You will not reach the Gatekeeper!"
-
-            local sx = px + 20
-            local sy = py
-            local sz = SceneObject(pCreature):getWorldPositionZ()
-
-            local pSearcher = spawnMobile(zoneName, "force_trained_archaist", 0, sx, sz, sy, 180, 0)
-            if pSearcher ~= nil then
-                SceneObject(pSearcher):setCustomObjectName("Dark Side Artifact Searcher")
-                createEvent(1500, "HolocronJedi", "searcherAttack", pSearcher,
-                    tostring(SceneObject(pCreature):getObjectID()) .. "|" .. dialogue)
-            end
-        end
+        spawn_holocron_searcher(pCreature, used)
 
     elseif status == "padawan" then
         local knightUsed = totalStudies
@@ -794,6 +812,8 @@ function holocron_use_for_studies(pCreature, pTarget)
             createEvent(2000, "HolocronJedi", "showKnightUnlockPopup", pCreature, "")
         end
 
+        spawn_holocron_searcher(pCreature, knightUsed)
+
     elseif status == "knight" then
         local masterUsed = totalStudies
 
@@ -822,6 +842,8 @@ function holocron_use_for_studies(pCreature, pTarget)
             -- SUI popup notification
             createEvent(2000, "HolocronJedi", "showMasterUnlockPopup", pCreature, "")
         end
+
+        spawn_holocron_searcher(pCreature, masterUsed)
 
     else
         holocron_consume_for_force(pCreature, pTarget)

@@ -26,6 +26,7 @@ revan_quest1 = Creature:new {
 	creatureBitmask = KILLER + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
+	outfit = "revan_outfit",
 	templates = {"object/mobile/som/blackguard_wilder.iff"},
 	lootGroups = {
 		{
