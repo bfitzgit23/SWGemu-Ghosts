@@ -18,10 +18,9 @@
 
 class ColorArmorSuiCallback : public SuiCallback {
 public:
-	// skillMod doubles as the client's color range, so its value also says whether
-	// this is the first window of a two step recolour.
-	static const int FIRSTWINDOW = 255;
-	static const int SECONDWINDOW = 254;
+	// skillMod is the client's colour range, so every window of a recolour sends
+	// the same value.
+	static const int COLORRANGE = 255;
 
 	ColorArmorSuiCallback(ZoneServer* serv) : SuiCallback(serv) {
 	}
@@ -60,42 +59,34 @@ public:
 			armorRehueTano->setCustomizationVariable(palette, index, true);
 		}
 
-		if (cBox->getSkillMod() != FIRSTWINDOW)
-			return;
-
-		// Ghosts: armor has a second palette slot (primary and secondary). The colour
-		// menu only ever opened one of them, so offer the next palette after the first
-		// colour is picked - the player can cancel to keep a single colour.
-		VectorMap<String, Reference<CustomizationVariable*> > variables;
-		ArmorColorPalettes::resolve(armorRehueTano->getObjectTemplate(), variables);
+		// Ghosts: armor can carry one to four colour palettes. Offer the next one in
+		// order after each colour is picked; the player cancels to stop. Only real
+		// colour variables count - the old code walked the whole variable map and
+		// could hand the client a body-shape slider, which opened an empty palette.
+		Vector<String> palettes;
+		ArmorColorPalettes::palettes(armorRehueTano->getObjectTemplate(), palettes);
 
 		int palettePosition = -1;
 
-		for (int i = 0; i < variables.size(); ++i) {
-			if (variables.elementAt(i).getKey() == palette) {
+		for (int i = 0; i < palettes.size(); ++i) {
+			if (palettes.get(i) == palette) {
 				palettePosition = i;
 				break;
 			}
 		}
 
-		if (palettePosition < 0 || variables.size() < 2)
-			return;
-
 		int nextPosition = palettePosition + 1;
 
-		if (nextPosition >= variables.size())
-			nextPosition = 0;
-
-		String nextPalette = variables.elementAt(nextPosition).getKey();
-
-		if (nextPalette == palette)
+		if (palettePosition < 0 || nextPosition >= palettes.size())
 			return;
+
+		String nextPalette = palettes.get(nextPosition);
 
 		ManagedReference<SuiColorBox*> secondBox = new SuiColorBox(creature, SuiWindowType::COLOR_ARMOR);
 		secondBox->setCallback(new ColorArmorSuiCallback(server));
 		secondBox->setColorPalette(nextPalette);
 		secondBox->setUsingObject(armorRehueTano);
-		secondBox->setSkillMod(SECONDWINDOW);
+		secondBox->setSkillMod(COLORRANGE);
 
 		ManagedReference<PlayerObject*> ghost = creature->getPlayerObject();
 

@@ -242,6 +242,22 @@ void PlayerObjectImplementation::notifyLoadFromDatabase() {
 			parent->executeOrderedTask([player] () {
 					Locker lock(player);
 
+					uint32 invisibleCRC = STRING_HASHCODE("skill_buff_invisible");
+					uint32 concealCRC = STRING_HASHCODE("skill_buff_mask_scent");
+
+					if (player->hasBuff(invisibleCRC) || player->isInvisible()) {
+						bool hadMarker = player->hasBuff(invisibleCRC);
+
+						if (hadMarker)
+							player->removeBuff(invisibleCRC);
+
+						if (hadMarker && player->hasBuff(concealCRC))
+							player->removeBuff(concealCRC);
+
+						player->removePendingTask("invisibleexpire");
+						player->setInvisible(false);
+					}
+
 					auto ghost = player->getPlayerObject();
 
 					if (ghost != nullptr) {

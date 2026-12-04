@@ -44,6 +44,15 @@
 object_tangible_wearables_armor_mandalorian_rebel_armor_mandalorian_rebel_belt = object_tangible_wearables_armor_mandalorian_rebel_shared_armor_mandalorian_rebel_belt:new {
 
 	templateType = ARMOROBJECT,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	blast = 80,
+	stun = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 	
 	objectMenuComponent = "ArmorObjectMenuComponent",
 

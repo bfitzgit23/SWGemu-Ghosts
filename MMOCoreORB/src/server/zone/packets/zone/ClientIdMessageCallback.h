@@ -69,9 +69,13 @@ public:
 			approveSession(zoneClient, zoneServer, approved_sessionID, approved_accountID);
 		});
 #else // WITH_SWGREALMS_API
+		// The login and zone UDP flows can leave from different addresses (CGNAT,
+		// VPN, dual-stack), which used to reject every zone login with "Unable to
+		// obtain a valid session key" and left the client hanging at character
+		// select or creation. Bind on account + key + expiry and log a change.
 		StringBuffer query;
-		query << "SELECT session_id FROM sessions WHERE account_id = " << accountID;
-		query << " AND  ip = '"<< client->getSession()->getIPAddress() <<"' AND expires > NOW();";
+		query << "SELECT session_id, IFNULL(ip, '') FROM sessions WHERE account_id = " << accountID;
+		query << " AND expires > NOW() LIMIT 1;";
 		UniqueReference<ResultSet*> result(ServerDatabase::instance()->executeQuery(query));
 
 		if (result == nullptr || !result->next()) {
@@ -83,6 +87,12 @@ public:
 
 		// Get the Session Key the client is using
 		String sessionKey = result->getString(0);
+		String sessionIP = result->getString(1);
+		String clientIP = client->getSession()->getIPAddress();
+
+		if (!sessionIP.isEmpty() && sessionIP != clientIP) {
+			client->info(true) << "session accepted across address change (login ip " << sessionIP << ", zone ip " << clientIP << ")";
+		}
 
 		/*
 		info(true) << "got session id from db: " << sessionKey << endl

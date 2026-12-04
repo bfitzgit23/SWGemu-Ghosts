@@ -91,7 +91,7 @@ includeFile("creature/player/talz_male.lua") --Talz male
 --includeFile("creature/player/abyssin_male.lua") --Abyssin male
 --includeFile("creature/player/arcona_male.lua") --Arcona male
 --includeFile("creature/player/cerean_male.lua") --Cerean male
---includeFile("creature/player/duros_male.lua") --Duros male
+includeFile("creature/player/duros_male.lua") --Duros male
 --includeFile("creature/player/gungan_male.lua") --Gungan male
 --includeFile("creature/player/iktotchi_male.lua") --Iktotchi male
 --includeFile("creature/player/jenet_male.lua") --Jenet male
@@ -101,7 +101,7 @@ includeFile("creature/player/talz_male.lua") --Talz male
 --includeFile("creature/player/sanyassan_female.lua") --Sanyassan female
 --includeFile("creature/player/chadra_fan_male.lua") --Chadra Fan male
 --includeFile("creature/player/chadra_fan_female.lua") --Chadra Fan female
---includeFile("creature/player/droid_male.lua") --Droid male
+includeFile("creature/player/droid_male.lua") --Droid male
 --includeFile("creature/player/dug_male.lua") --Dug male
 --includeFile("creature/player/ewok_male.lua") --Ewok male
 --includeFile("creature/player/ewok_female.lua") --Ewok female

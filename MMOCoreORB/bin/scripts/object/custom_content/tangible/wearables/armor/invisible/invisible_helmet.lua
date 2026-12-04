@@ -101,8 +101,7 @@ object_tangible_wearables_armor_invisible_invisible_helmet = object_tangible_wea
 				"object/creature/player/zabrak_female.iff"},
 	
 	-- The damage types in WeaponObject
-	vulnerability = LIGHTSABER,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 25,
 	actionEncumbrance = 25,
@@ -113,15 +112,15 @@ object_tangible_wearables_armor_invisible_invisible_helmet = object_tangible_wea
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 64,
-	energy = 64,
-	electricity = 50,
-	stun = 15,
-	blast = 45,
-	heat = 35,
-	cold = 35,
-	acid = 25,
-	lightSaber = 0
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 }
 
 ObjectTemplates:addTemplate(object_tangible_wearables_armor_invisible_invisible_helmet, "object/tangible/wearables/armor/invisible/invisible_helmet.iff")

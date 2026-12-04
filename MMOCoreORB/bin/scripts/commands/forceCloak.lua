@@ -42,8 +42,10 @@
 --true = 1, false = 0
 
 ForceCloakCommand = {
-        name = "forcecloak",
+	name = "forcecloak",
+	forceCost = 300,
+	duration = 30,
+	cooldown = 180000,
 }
 
 AddCommand(ForceCloakCommand)
-

@@ -15,6 +15,45 @@
 #include "server/zone/ZoneServer.h"
 #include "server/zone/managers/visibility/VisibilityManager.h"
 
+// Ghosts: the playerRaces lists on wearables and weapons name the twenty
+// original playable species. Custom species are built on the same bodies, so
+// check the item against the standard body before refusing the equip.
+static String resolveEquipmentRace(const String& race, bool weapon) {
+	static const String humanMale = "object/creature/player/human_male.iff";
+	static const String humanFemale = "object/creature/player/human_female.iff";
+
+	// Droids and Hutts can hold weapons but do not wear clothing.
+	if (race == "object/creature/player/droid_male.iff" ||
+			race == "object/creature/player/hutt_male.iff" ||
+			race == "object/creature/player/hutt_female.iff")
+		return weapon ? humanMale : race;
+
+	if (race == "object/creature/player/nightsister_female.iff" ||
+			race == "object/creature/player/smc_female.iff" ||
+			race == "object/creature/player/togruta_female.iff" ||
+			race == "object/creature/player/chiss_female.iff" ||
+			race == "object/creature/player/aqualish_female.iff" ||
+			race == "object/creature/player/bith_female.iff")
+		return humanFemale;
+
+	if (race == "object/creature/player/duros_male.iff" ||
+			race == "object/creature/player/nautolan_male.iff" ||
+			race == "object/creature/player/chiss_male.iff" ||
+			race == "object/creature/player/devaronian_male.iff" ||
+			race == "object/creature/player/gran_male.iff" ||
+			race == "object/creature/player/ishi_tib_male.iff" ||
+			race == "object/creature/player/nikto_male.iff" ||
+			race == "object/creature/player/quarren_male.iff" ||
+			race == "object/creature/player/weequay_male.iff" ||
+			race == "object/creature/player/aqualish_male.iff" ||
+			race == "object/creature/player/bith_male.iff" ||
+			race == "object/creature/player/gotal_male.iff" ||
+			race == "object/creature/player/talz_male.iff")
+		return humanMale;
+
+	return race;
+}
+
 int PlayerContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject* object, int containmentType, String& errorDescription) const {
 	CreatureObject* creo = dynamic_cast<CreatureObject*>(sceneObject);
 
@@ -31,7 +70,16 @@ int PlayerContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject
 			const auto races = tanoData->getPlayerRaces();
 			String race = creo->getObjectTemplate()->getFullTemplateString();
 
-			if (!races->contains(race.hashCode())) {
+			bool raceAllowed = races->contains(race.hashCode());
+
+			if (!raceAllowed) {
+				const String equipmentRace = resolveEquipmentRace(race, object->isWeaponObject());
+
+				if (equipmentRace != race)
+					raceAllowed = races->contains(equipmentRace.hashCode());
+			}
+
+			if (!raceAllowed) {
 				errorDescription = "You lack the necessary requirements to wear this object";
 
 				return TransferErrorCode::PLAYERUSEMASKERROR;

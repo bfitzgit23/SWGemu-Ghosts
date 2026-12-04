@@ -10,6 +10,7 @@
 
 #include "templates/customization/AssetCustomizationManagerTemplate.h"
 #include "templates/SharedObjectTemplate.h"
+#include "templates/params/PaletteColorCustomizationVariable.h"
 
 class ArmorColorPalettes {
 public:
@@ -22,14 +23,38 @@ public:
 		if (appearanceFilename.isEmpty())
 			return;
 
-		AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
+		// The shared blend sliders are body-shape sliders, not colours. Keeping them
+		// out of the map means nobody can pick one and open an empty colour box.
+		AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, true);
 
 		// Ghosts: the client ships these meshes as .sat stubs, but the customization
 		// table is keyed by the original .lmg mesh name. Retry with the mesh name.
 		if (variables.isEmpty() && appearanceFilename.endsWith(".sat")) {
 			String meshFilename = appearanceFilename;
 			meshFilename = meshFilename.replaceAll(".sat", ".lmg");
-			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(meshFilename.hashCode(), variables, false);
+			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(meshFilename.hashCode(), variables, true);
+		}
+	}
+
+	// Colour variables only, in the map's (alphabetical) order. The client's colour
+	// box shows an empty palette for any variable that is not a
+	// PaletteColorCustomizationVariable, so the menu and the callback must only ever
+	// pass names collected here.
+	static void palettes(SharedObjectTemplate* objectTemplate, Vector<String>& names) {
+		VectorMap<String, Reference<CustomizationVariable*> > variables;
+
+		resolve(objectTemplate, variables);
+
+		for (int i = 0; i < variables.size(); ++i) {
+			Reference<CustomizationVariable*> variable = variables.elementAt(i).getValue();
+
+			if (variable == nullptr)
+				continue;
+
+			if (dynamic_cast<PaletteColorCustomizationVariable*>(variable.get()) == nullptr)
+				continue;
+
+			names.add(variables.elementAt(i).getKey());
 		}
 	}
 };

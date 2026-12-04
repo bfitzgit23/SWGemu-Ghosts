@@ -75,7 +75,7 @@ PistolWhip2Command = {
 	
 	weaponType = PISTOLWEAPON,
 
-	range = -1
+	range = 5
 }
 
 AddCommand(PistolWhip2Command)

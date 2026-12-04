@@ -131,8 +131,7 @@ object_tangible_wearables_armor_imperial_guard_shadow_armor_imperial_guard_shado
 				"object/creature/player/zeltron_male.iff",
 	},
 
-	vulnerability = LIGHTSABER,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 7,
 	actionEncumbrance = 7,
@@ -143,15 +142,15 @@ object_tangible_wearables_armor_imperial_guard_shadow_armor_imperial_guard_shado
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 75,
-	energy = 75,
-	electricity = 75,
-	stun = 75,
-	blast = 75,
-	heat = 75,
-	cold = 75,
-	acid = 75,
-	lightSaber = 75,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 	numberExperimentalProperties = {1, 1, 1, 1, 1},
 	experimentalProperties = {"XX", "XX", "XX", "OQ", "SR"},

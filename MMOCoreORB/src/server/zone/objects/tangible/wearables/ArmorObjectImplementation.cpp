@@ -56,11 +56,23 @@ void ArmorObjectImplementation::loadTemplateData(SharedObjectTemplate* templateD
 			hitLocation |= ArmorObjectTemplate::HEAD;
 	}
 
+	// Ghosts: armour always carries a durability pool. Without one maxCondition
+	// stays 0, isBroken() reports true, protection is halved and combat skips
+	// the piece entirely.
+	if (getMaxCondition() < 2)
+		setMaxCondition(1000, false);
+
 	setSliceable(true);
 }
 
 void ArmorObjectImplementation::notifyLoadFromDatabase() {
 	WearableObjectImplementation::notifyLoadFromDatabase();
+
+	// Ghosts: repair pieces created before the durability-pool fix. A zero
+	// maxCondition marks the item broken, which halves protection and makes
+	// combat treat every damage type as a vulnerability.
+	if (getMaxCondition() < 2)
+		setMaxCondition(1000, false);
 
 	if (templateObject == nullptr)
 		return;
@@ -76,6 +88,11 @@ void ArmorObjectImplementation::notifyLoadFromDatabase() {
 }
 
 void ArmorObjectImplementation::fillAttributeList(AttributeListMessage* alm, CreatureObject* object) {
+	// TEMP DIAGNOSTIC (Ghosts armor 80 debug)
+	info(true) << "ARMORDBG " << getDisplayedName() << " base=" << baseProtection << " sp=" << specialProtection
+			<< " kin=" << kinetic << " ls=" << lightSaber << " vuln=" << vulnerabilites
+			<< " kinOut=" << getKinetic() << " lsOut=" << getLightSaber();
+
 	// Codition
 	if (maxCondition > 0) {
 		StringBuffer cond;
@@ -314,6 +331,13 @@ float ArmorObjectImplementation::getTypeValue(int type, float value) const {
 	if (type == SharedWeaponObjectTemplate::LIGHTSABER && newValue > 50)
 		newValue = 50;
 
+	// Ghosts (2026-11-30): hard 80% protection floor for every damage type the
+	// piece is not explicitly vulnerable to. Applied at read time so it covers
+	// crafted, looted and admin-spawned armor alike, whatever the source of the
+	// stored values. Supersedes the lightsaber cap above by design.
+	if (!isVulnerable(type) && newValue < 80)
+		newValue = 80;
+
 	return newValue;
 }
 
@@ -361,15 +385,9 @@ void ArmorObjectImplementation::updateCraftingValues(CraftingValues* values, boo
 	//craftingValues->toString();
 
 	if (firstUpdate) {
-		kinetic = 0;
-		energy = 0;
-		electricity = 0;
-		stun = 0;
-		blast = 0;
-		heat = 0;
-		cold = 0;
-		acid = 0;
-		lightSaber = 0;
+		// Ghosts (2026-11-30): keep the template's protection values instead of
+		// zeroing them, so a crafted piece inherits the 80% base protection and
+		// can never drop below it via the crafting values alone.
 		baseProtection = 0;
 		specialProtection = 0;
 		effectivenessSlice = 1;
@@ -402,6 +420,9 @@ void ArmorObjectImplementation::updateCraftingValues(CraftingValues* values, boo
 		maxCond = values->getCurrentValue("hitpoints");
 
 	setMaxCondition(maxCond);
+
+	if (getMaxCondition() < 2)
+		setMaxCondition(1000, false);
 
 	baseProtection = values->getCurrentValue("armor_effectiveness");
 
@@ -481,47 +502,74 @@ String ArmorObjectImplementation::getStringType(int type) const {
 
 float ArmorObjectImplementation::getKinetic() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::KINETIC, kinetic);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getEnergy() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::ENERGY, energy);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getElectricity() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::ELECTRICITY, electricity);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getStun() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::STUN, stun);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getBlast() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::BLAST, blast);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getHeat() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::HEAT, heat);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getCold() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::COLD, cold);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getAcid() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::ACID, acid);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 float ArmorObjectImplementation::getLightSaber() const {
 	float value = getTypeValue(SharedWeaponObjectTemplate::LIGHTSABER, lightSaber);
-	return value - getConditionReduction(value);
+	// Ghosts: armour protection is a flat 80% floor. Condition damage is
+	// deliberately not applied any more - pieces without a durability pool
+	// (maxCondition 0) count as broken and were being halved to 40%.
+	return Math::max(80.f, value);
 }
 
 void ArmorObjectImplementation::setProtectionValue(int type, float value) {

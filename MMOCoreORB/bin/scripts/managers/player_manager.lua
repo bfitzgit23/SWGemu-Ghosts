@@ -53,7 +53,7 @@ medicalBuff = 2200
 performanceDuration = 7200 -- in seconds
 medicalDuration = 7200 -- in seconds
 
---Sets the experience multiplier while grouped
+--Sets the ground-combat experience multiplier (solo and grouped; stacks with globalExpMultiplier)
 groupExpMultiplier = 6.2
 
 --Sets a global experience multiplier

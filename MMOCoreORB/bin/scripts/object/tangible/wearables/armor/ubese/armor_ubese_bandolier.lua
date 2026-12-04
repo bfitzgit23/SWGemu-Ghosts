@@ -137,8 +137,7 @@ object_tangible_wearables_armor_ubese_armor_ubese_bandolier = object_tangible_we
 	},
 
 	-- Damage types in WeaponObject
-	vulnerability = NONE,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 1,
 	actionEncumbrance = 1,
@@ -147,15 +146,15 @@ object_tangible_wearables_armor_ubese_armor_ubese_bandolier = object_tangible_we
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 0,
-	energy = 0,
-	electricity = 0,
-	stun = 0,
-	blast = 0,
-	heat = 0,
-	cold = 0,
-	acid = 0,
-	lightSaber = 0,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 	numberExperimentalProperties = {1, 1, 1, 1},
 	experimentalProperties = {"XX", "XX", "XX", "XX"},

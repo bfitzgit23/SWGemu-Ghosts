@@ -43,6 +43,15 @@
 
 object_tangible_wearables_armor_marine_armor_marine_belt_gcw = object_tangible_wearables_armor_marine_shared_armor_marine_belt_gcw:new {
 	templateType = ARMOROBJECT,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	blast = 80,
+	stun = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 	faction = "",
 

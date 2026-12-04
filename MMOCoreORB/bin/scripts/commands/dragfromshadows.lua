@@ -40,9 +40,13 @@
 --this exception also makes it possible to release a modified version
 --which carries forward this exception.
 --true = 1, false = 0
+
 DragFromShadowsCommand = {
-        name = "dragfromshadows",
+	name = "dragfromshadows",
+	forceCost = 300,
+	range = 30,
+	visMod = 25,
+	cooldown = 45000,
 }
 
 AddCommand(DragFromShadowsCommand)
-

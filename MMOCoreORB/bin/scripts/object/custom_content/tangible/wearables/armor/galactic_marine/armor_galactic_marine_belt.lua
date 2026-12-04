@@ -43,6 +43,15 @@
 
 object_tangible_wearables_armor_galactic_marine_armor_galactic_marine_belt = object_tangible_wearables_armor_galactic_marine_shared_armor_galactic_marine_belt:new {
 	templateType = ARMOROBJECT,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	blast = 80,
+	stun = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 
 

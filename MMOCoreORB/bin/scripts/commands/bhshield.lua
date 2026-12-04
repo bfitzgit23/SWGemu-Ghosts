@@ -43,13 +43,8 @@
 
 BhShieldCommand = {
     name = "bhshield",
-    --actionCost = 150,
-    --duration = 1800,
-    --animationCRC = hashCode()
-    --clientEffect = "clienteffect/bh_shields_effect.cef",
-    --buffClass = SINGLE_USE_BUFF
-	combatspam = "bhshield"
+    -- action cost and duration are enforced in BhShieldCommand.h
 }
 
-AddCommand(BhSheildCommand)
+AddCommand(BhShieldCommand)
 

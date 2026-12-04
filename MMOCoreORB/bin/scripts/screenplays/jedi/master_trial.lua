@@ -13,8 +13,9 @@
       8. Once at final box, player speaks to Gatekeeper again
       9. Light faces Revan Reborn; Dark faces Luke Skywalker
       10. Defeating the path-specific champion grants the master box
-      11. 5 minute despawn timer if player runs / dies
-      12. 1 hour retry cooldown on failure
+      11. Revan Clone fight has no time limit; it fails only if the player dies or leaves
+      12. Phase 2 keeps its 5 minute despawn timer
+      13. 1 hour retry cooldown on failure
 
     FRS rank check:
       Light Jedi  = getFrsRank() >= 10 (Light council)
@@ -39,7 +40,9 @@ registerScreenPlay("MasterTrial", false)
 
 local MASTER_HOLOCRONS_NEEDED = 20
 local FRS_RANK_NEEDED         = 10
-local REVAN_DESPAWN_MS        = 300000   -- 5 minutes
+local REVAN_DESPAWN_MS        = 300000   -- 5 minutes (phase 2 only)
+local TRIAL_MONITOR_MS        = 5000     -- liveness check for the phase 1 clone
+local TRIAL_ABANDON_RANGE     = 600      -- metres; leaving this far counts as abandoning
 local RETRY_COOLDOWN_SECS     = 3600     -- 1 hour
 
 -- Spawn offset from player (50m north)
@@ -565,7 +568,7 @@ function MasterTrial:doSpawnRevan(pCreature, alignment)
     local spawnX = px + SPAWN_OFFSET_X
     local spawnY = py + SPAWN_OFFSET_Y
 
-    local pRevan = spawnMobile(zoneName, "revan_clone", 0, spawnX, pz, spawnY, 180, 0)
+    local pRevan = spawnMobile(zoneName, "revan_clone_trial", 0, spawnX, pz, spawnY, 180, 0)
 
     if pRevan == nil then
         if alignment == "dark" then
@@ -596,8 +599,11 @@ function MasterTrial:doSpawnRevan(pCreature, alignment)
     -- Kill observer
     createObserver(OBJECTDESTRUCTION, "MasterTrial", "onRevanKilled", pRevan)
 
-    -- Despawn timer
-    createEvent(REVAN_DESPAWN_MS, "MasterTrial", "checkRevanDespawn", pCreature, "1")
+    -- Logout observer: the 5 second monitor cannot see a destroyed player.
+    createObserver(LOGGEDOUT, "MasterTrial", "onTrialPlayerLoggedOut", pCreature, 1)
+
+    -- No time limit on the clone: monitor only for death / abandoning the fight.
+    createEvent(TRIAL_MONITOR_MS, "MasterTrial", "monitorRevanClone", pCreature, "")
 
     if alignment == "dark" then
         darkMsg(pCreature, "He is here. Prove your dominance.")
@@ -617,7 +623,94 @@ function MasterTrial:revanAttackPlayer(pRevan, params)
 end
 
 -- ============================================================
--- DESPAWN CHECK (fires after 5 minutes)
+-- PHASE 1 LIVENESS CHECK (no time limit)
+-- The clone fight runs until one side falls. This only cleans up when the
+-- player dies or abandons the fight, so the clone is never left unattended.
+-- ============================================================
+
+function MasterTrial:monitorRevanClone(pCreature, params)
+    if pCreature == nil then return end
+
+    if rsd(pCreature, "master_trial_active") ~= "1" then return end
+    if rsd(pCreature, "master_trial_phase") ~= "1" then return end
+
+    local revanID = tonumber(rsd(pCreature, "master_revan_id")) or 0
+    if revanID == 0 then return end
+
+    local pRevan = getSceneObject(revanID)
+    if pRevan == nil then
+        -- Gone without the kill observer crediting this player. Clear the
+        -- stale attempt so the Gatekeeper can start a fresh one.
+        local pGhost = CreatureObject(pCreature):getPlayerObject()
+        if pGhost ~= nil then
+            PlayerObject(pGhost):removeWaypointBySpecialType(WAYPOINTQUESTTASK)
+        end
+        MasterTrial:resetTrialState(pCreature)
+        return
+    end
+
+    local okDead, playerDead = pcall(function() return CreatureObject(pCreature):isDead() end)
+    if okDead and playerDead then
+        MasterTrial:destroyTrialRevan(pRevan)
+        MasterTrial:onTrialFailed(pCreature, 1)
+        return
+    end
+
+    local sameZone = SceneObject(pRevan):getZoneName() == SceneObject(pCreature):getZoneName()
+    if not sameZone or not SceneObject(pCreature):isInRangeWithObject(pRevan, TRIAL_ABANDON_RANGE) then
+        MasterTrial:destroyTrialRevan(pRevan)
+        MasterTrial:onTrialFailed(pCreature, 1)
+        return
+    end
+
+    createEvent(TRIAL_MONITOR_MS, "MasterTrial", "monitorRevanClone", pCreature, "")
+end
+
+function MasterTrial:destroyTrialRevan(pRevan)
+    if pRevan == nil then return end
+    local ok, revanDead = pcall(function() return CreatureObject(pRevan):isDead() end)
+    if ok and revanDead then return end
+    SceneObject(pRevan):destroyObjectFromWorld()
+end
+
+-- ============================================================
+-- PHASE 1 LOGOUT CLEANUP
+-- The 5 second monitor holds a weak reference to the player, so a logout
+-- destroys the creature before the next tick. Clean the clone up here so a
+-- hostile boss is never left standing in the enclave.
+-- ============================================================
+
+function MasterTrial:onTrialPlayerLoggedOut(pCreature, params)
+    if pCreature == nil then return 1 end
+
+    if rsd(pCreature, "master_trial_active") == "1" and
+            rsd(pCreature, "master_trial_phase") == "1" then
+        local revanID = tonumber(rsd(pCreature, "master_revan_id")) or 0
+        if revanID ~= 0 then
+            local pRevan = getSceneObject(revanID)
+            if pRevan ~= nil then
+                local okRevanDead, revanDead = pcall(function() return CreatureObject(pRevan):isDead() end)
+                if okRevanDead and revanDead then
+                    -- The killing blow already landed; let onRevanKilled grant it.
+                    return 1
+                end
+                MasterTrial:destroyTrialRevan(pRevan)
+            end
+        end
+
+        -- Logging out mid-fight is abandoning the trial: same cooldown as
+        -- dying or walking away, so it cannot be used to dodge a failure.
+        MasterTrial:onTrialFailed(pCreature, 1)
+    else
+        MasterTrial:resetTrialState(pCreature)
+    end
+
+    -- Observer handlers must return a number; 1 removes this observer.
+    return 1
+end
+
+-- ============================================================
+-- PHASE 2 DESPAWN CHECK (fires after 5 minutes)
 -- ============================================================
 
 function MasterTrial:checkRevanDespawn(pCreature, phase)
@@ -631,7 +724,7 @@ function MasterTrial:checkRevanDespawn(pCreature, phase)
     local pRevan = getSceneObject(revanID)
     if pRevan == nil then return end
 
-    -- Revan still alive after 5 minutes - despawn and apply cooldown
+    -- Phase 2 Revan still alive after 5 minutes - despawn and apply cooldown
     local ok, isDead = pcall(function() return CreatureObject(pRevan):isDead() end)
     if ok and isDead then return end
 
@@ -1008,7 +1101,7 @@ function MasterTrial:finalDialogueDark10(pCreature, params)
 end
 
 -- ============================================================
--- SPAWN REVAN REBORN (Phase 2 - 75% stronger, double crystal loot)
+-- SPAWN REVAN REBORN (Phase 2 - final trial champion, double crystal loot)
 -- ============================================================
 
 function MasterTrial:doSpawnRevanReborn(pCreature, alignment)
@@ -1281,4 +1374,8 @@ function MasterTrial:resetTrialState(pCreature)
     wsd(pCreature, "master_revan_id",        "0")
     wsd(pCreature, "master_trial_phase",     "0")
     wsd(pCreature, "master_trial_spawn_time", "0")
+
+    -- The attempt owns its logout observer; clear it on every teardown so
+    -- repeated attempts do not stack observers on the player.
+    dropObserver(LOGGEDOUT, "MasterTrial", "onTrialPlayerLoggedOut", pCreature)
 end

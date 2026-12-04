@@ -72,11 +72,13 @@ StrangulationCommand = {
 	},
 
 
-	combatSpam = "Strangulation",
+	combatSpam = "strangulation",
+	animation = "ranged_melee",
+	animType = GENERATE_INTENSITY,
 	
 	weaponType = PISTOLWEAPON,
 
-	range = -1
+	range = 5
 }
 
 AddCommand(StrangulationCommand)

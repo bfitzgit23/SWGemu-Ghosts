@@ -37,7 +37,7 @@ URL = "https://swg-ghosts.online/patch-notes.html"
 TARGET = "/var/www/html/patch-notes.html"
 ENTRY_TAG = '<div class="pn-entry">'
 HEADING_RE = re.compile(r"<h2>(.*?)</h2>", re.S)
-TAG_RE = re.compile(r"</?(div|ul|li|h2|h3|span)\b[^>]*>", re.I)
+TAG_RE = re.compile(r"</?(div|ul|li|h2|h3|span|strong|em|p)\b[^>]*>", re.I)
 CF_BEACON_RE = re.compile(
     r"<script[^>]*static\.cloudflareinsights\.com[^>]*>\s*</script>\s*", re.S)
 
@@ -133,7 +133,13 @@ def main():
         print("nothing uploaded", file=sys.stderr)
         return 1
 
-    anchor = live.index(ENTRY_TAG)
+    first_entry = live.index(ENTRY_TAG)
+    anchor = first_entry
+    comment_start = live.rfind("<!--", 0, first_entry)
+    if comment_start != -1:
+        comment_end = live.find("-->", comment_start)
+        if comment_end != -1 and not live[comment_end + 3:first_entry].strip():
+            anchor = comment_start
     merged = live[:anchor] + fragment + "\n\n" + live[anchor:]
 
     live_entries = live.count(ENTRY_TAG)

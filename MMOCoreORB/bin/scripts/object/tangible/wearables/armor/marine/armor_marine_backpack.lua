@@ -138,8 +138,7 @@ object_tangible_wearables_armor_marine_armor_marine_backpack = object_tangible_w
 	},
 	
 	-- Damage types in WeaponObject
-	vulnerability = ELECTRICITY + ACID + STUN + LIGHTSABER,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 1,
 	actionEncumbrance = 1,
@@ -148,15 +147,15 @@ object_tangible_wearables_armor_marine_armor_marine_backpack = object_tangible_w
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 15,
-	energy = 15,
-	electricity = 15,
-	stun = 15,
-	blast = 15,
-	heat = 15,
-	cold = 15,
-	acid = 15,
-	lightSaber = 0
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 }
 
 ObjectTemplates:addTemplate(object_tangible_wearables_armor_marine_armor_marine_backpack, "object/tangible/wearables/armor/marine/armor_marine_backpack.iff")

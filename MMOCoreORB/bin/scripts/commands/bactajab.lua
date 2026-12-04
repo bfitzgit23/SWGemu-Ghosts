@@ -43,6 +43,7 @@
 
 BactaJabCommand = {
         name = "bactajab",
+        cooldown = 10000,
 }
 
 AddCommand(BactaJabCommand)

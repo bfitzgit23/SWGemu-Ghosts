@@ -151,8 +151,7 @@ object_tangible_wearables_armor_spy_armor_spy_belt = object_tangible_wearables_a
 				"object/creature/player/zeltron_male.iff",
 	},
 	
-	vulnerability = ACID,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 0,
 	actionEncumbrance = 0,
@@ -161,15 +160,15 @@ object_tangible_wearables_armor_spy_armor_spy_belt = object_tangible_wearables_a
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 10,
-	energy = 15,
-	electricity = 10,
-	stun = 10,
-	blast = 10,
-	heat = 10,
-	cold = 10,
-	acid = 0,
-	lightSaber = 10,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 	numberExperimentalProperties = {1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 2, 1},
 	experimentalProperties = {"XX", "XX", "XX", "OQ", "SR", "OQ", "UT", "MA", "OQ", "MA", "OQ", "MA", "OQ", "XX", "XX", "OQ", "SR", "XX"},

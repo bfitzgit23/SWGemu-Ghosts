@@ -43,6 +43,7 @@
 
 InvisibleCommand = {
         name = "invisible",
+        cooldown = 300000,
 }
 
 AddCommand(InvisibleCommand)

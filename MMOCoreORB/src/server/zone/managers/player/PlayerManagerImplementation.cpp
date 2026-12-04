@@ -2158,9 +2158,8 @@ void PlayerManagerImplementation::disseminateExperience(TangibleObject* destruct
 				//Cap xp based on level
 				xpAmount = Math::min(xpAmount, playerLevel * 300.f);
 
-				//Apply group bonus if in group
-				if (group != nullptr)
-					xpAmount *= groupExpMultiplier;
+				// Ghosts: apply the group multiplier to solo kills too, so solo ground combat is not penalised (stacks with globalExpMultiplier)
+				xpAmount *= groupExpMultiplier;
 
 				if (winningFaction != Factions::FACTIONNEUTRAL && winningFaction == attackerCreo->getFaction())
 					xpAmount *= gcwBonus;

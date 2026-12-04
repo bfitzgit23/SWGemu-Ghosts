@@ -43,6 +43,7 @@
 
 CloakCommand = {
         name = "cloak",
+	cooldown = 300000,
 }
 
 AddCommand(CloakCommand)

@@ -10,6 +10,7 @@
 
 #include"server/zone/ZoneServer.h"
 #include "server/zone/objects/scene/SceneObject.h"
+#include "InvisibleReveal.h"
 #include "server/zone/managers/combat/CombatManager.h"
 #include "server/zone/objects/player/PlayerObject.h"
 #include "server/zone/objects/creature/ai/AiAgent.h"
@@ -236,6 +237,18 @@ public:
 
 		if (!playerEntryCheck(creature, targetObject->asTangibleObject())) {
 			return GENERALERROR;
+		}
+
+		// Attacking breaks the Spy invisibility added by /invisible.
+		uint32 invisCRC = STRING_HASHCODE("skill_buff_invisible");
+
+		if (creature->hasBuff(invisCRC)) {
+			creature->removeBuff(invisCRC);
+			creature->removeBuff(STRING_HASHCODE("skill_buff_mask_scent"));
+			creature->removePendingTask("invisibleexpire");
+			creature->setInvisible(false);
+			revealInvisiblePlayer(creature);
+			creature->sendSystemMessage("You become visible as you attack.");
 		}
 
 		CombatManager* combatManager = CombatManager::instance();

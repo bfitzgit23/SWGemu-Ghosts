@@ -92,8 +92,15 @@ void TangibleObjectMenuComponent::fillObjectMenuResponse(SceneObject* sceneObjec
 				}
 			}
 
-			if (canColor)
-				menuResponse->addRadialMenuItem(81, 3, "Color Change");
+			if (canColor) {
+				// Only offer the option when there is a real palette to show; a mesh with
+				// no colour variables can only refuse, and used to open an empty window.
+				Vector<String> menuPalettes;
+				ArmorColorPalettes::palettes(sceneObject->getObjectTemplate(), menuPalettes);
+
+				if (!menuPalettes.isEmpty())
+					menuResponse->addRadialMenuItem(81, 3, "Color Change");
+			}
 		}
 	}
 
@@ -196,43 +203,23 @@ int TangibleObjectMenuComponent::handleObjectMenuSelect(SceneObject* sceneObject
 			return 0;
 		}
 
-		VectorMap<String, Reference<CustomizationVariable*> > variables;
-		ArmorColorPalettes::resolve(sceneObject->getObjectTemplate(), variables);
+		// Ghosts: only real colour variables can open a colour box. A body-shape
+		// slider or a mesh with no customization entry shows an empty palette, which
+		// is what made some armor look like it had no colours at all.
+		Vector<String> palettes;
+		ArmorColorPalettes::palettes(sceneObject->getObjectTemplate(), palettes);
 
-		bool ghostMesh = appearanceFilename.endsWith(".sat");
-
-		// Ghosts: still nothing (mesh absent from the table) - let these cloth items
-		// use the standard palette variable so the color window still works.
-		if (variables.isEmpty() && ghostMesh) {
-			String fallbackVariable = "/private/index_color_1";
-
-			ManagedReference<SuiColorBox*> fallbackBox = new SuiColorBox(player, SuiWindowType::COLOR_ARMOR);
-			fallbackBox->setCallback(new ColorArmorSuiCallback(server));
-			fallbackBox->setColorPalette(fallbackVariable);
-			fallbackBox->setUsingObject(sceneObject);
-			fallbackBox->setSkillMod(255);
-
-			ManagedReference<PlayerObject*> fallbackGhost = player->getPlayerObject();
-			if (fallbackGhost != nullptr) {
-				fallbackGhost->addSuiBox(fallbackBox);
-				player->sendMessage(fallbackBox->generateMessage());
-			}
-
-			return 0;
-		}
-
-		if (variables.isEmpty()) {
+		if (palettes.isEmpty()) {
 			player->sendSystemMessage("This item cannot be recolored.");
 			return 0;
 		}
 
-		int paletteIndex = (variables.size() > 1) ? 1 : 0;
-
+		// Start at the primary colour; the callback offers the remaining palettes in order.
 		ManagedReference<SuiColorBox*> cbox = new SuiColorBox(player, SuiWindowType::COLOR_ARMOR);
 		cbox->setCallback(new ColorArmorSuiCallback(server));
-		cbox->setColorPalette(variables.elementAt(paletteIndex).getKey());
+		cbox->setColorPalette(palettes.get(0));
 		cbox->setUsingObject(sceneObject);
-		cbox->setSkillMod(255);
+		cbox->setSkillMod(ColorArmorSuiCallback::COLORRANGE);
 
 		ManagedReference<PlayerObject*> ghost = player->getPlayerObject();
 		if (ghost != nullptr) {

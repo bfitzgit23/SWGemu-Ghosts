@@ -53,6 +53,8 @@ UndergroundExplosion2Command = {
  	areaAction = true,
 
 	combatSpam = "undergroundexplosion2",
+	animation = "fire_area",
+	animType = GENERATE_INTENSITY,
   	--clientEffect = "clienteffect/underground_explosion.cef",
 
 	dotEffects = {

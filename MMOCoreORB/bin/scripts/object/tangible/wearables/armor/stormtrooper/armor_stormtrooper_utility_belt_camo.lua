@@ -43,6 +43,15 @@
 
 object_tangible_wearables_armor_stormtrooper_armor_stormtrooper_utility_belt_camo = object_tangible_wearables_armor_stormtrooper_shared_armor_stormtrooper_utility_belt_camo:new {
 	templateType = ARMOROBJECT,
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	blast = 80,
+	stun = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 
 
 

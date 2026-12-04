@@ -64,12 +64,22 @@ inline void save(CreatureObject* creature) {
 
 		Locker locker(buff);
 
+		uint32 crc = buff->getBuffCRC();
+
+		// These buffs carry behavior (mitigation, conceal state, invisible
+		// flag) that the generic revive restore cannot reproduce, so do not
+		// hand back empty shells of them.
+		if (crc == STRING_HASHCODE("skill_buff_bh_shield") ||
+			crc == STRING_HASHCODE("skill_buff_mask_scent") ||
+			crc == STRING_HASHCODE("skill_buff_invisible"))
+			continue;
+
 		float duration = buff->getBuffDuration();
 
 		if (duration <= 0)
 			continue;
 
-		buffs.add(packBuff(buff->getBuffCRC(), buff->getBuffType(), duration));
+		buffs.add(packBuff(crc, buff->getBuffType(), duration));
 	}
 
 	Locker locker(&storeMutex());

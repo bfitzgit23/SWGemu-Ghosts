@@ -1307,6 +1307,9 @@ float CombatManager::calculateDamage(TangibleObject* attacker, WeaponObject* wea
 	// Toughness reduction
 	damage = getDefenderToughnessModifier(defender, weapon->getAttackType(), weapon->getDamageType(), damage);
 
+	if (damage < 1)
+		damage = 1;
+
 	return damage;
 }
 
@@ -2164,6 +2167,33 @@ int CombatManager::getDefenderSecondaryDefenseModifier(CreatureObject* defender)
 	Hit Chance
 */
 
+// Ghosts: jedi mitigation caps. Skill/wearable/buff mods are additive and the
+// Ghosts itemisation can push them far past the stock design (observed live:
+// jedi_toughness 72, force_armor 75, which together leave ~7% of incoming
+// damage). Clamp each source independently so normal jedi are unaffected but
+// stacked gear cannot reach near-immunity.
+static const int GHOSTS_JEDI_TOUGHNESS_CAP = 25;
+static const int GHOSTS_FORCE_ARMOR_CAP = 35;
+static const int GHOSTS_FORCE_SHIELD_CAP = 35;
+
+// Ghosts: saber_block is a flat ricochet chance, not a damage reduction, and
+// loot attachments stack it on top of the 55 the Jedi trees grant: at 100 or
+// more no ranged attack from another player can ever land on that Jedi again.
+// Capped there, and only against players - see getHitChance.
+static const int GHOSTS_SABER_BLOCK_CAP = 80;
+
+// Ghosts: ceiling on how much of a lightsaber hit a suit of armour may take.
+// ArmorObjectImplementation::getTypeValue has always capped a piece's own
+// lightsaber number at 50; the 2026-11-30 "80% protection" pass lifted that to
+// 80 on every piece, and with the stock 25% PvP cut stacked on top a saber was
+// landing single digits - i.e. no damage at all.
+static const int GHOSTS_LIGHTSABER_ARMOR_CAP = 50;
+
+// Ghosts: a landed player-vs-player hit keeps at least this share of the damage
+// rolled for it, whatever armour, shield, toughness and force armour stack on
+// top (applied in getArmorReduction). PvE mitigation is untouched.
+static const float GHOSTS_PVP_MIN_DAMAGE_FRACTION = 0.3f;
+
 int CombatManager::getHitChance(TangibleObject* attacker, CreatureObject* creoDefender, WeaponObject* weapon, const CreatureAttackData& data, int damage, int bonusAccuracy) const {
 	// AttackData
 	float accuracyWeapon = 0.f;
@@ -2252,7 +2282,15 @@ int CombatManager::getHitChance(TangibleObject* attacker, CreatureObject* creoDe
 			int attackType = weapon->getAttackType();
 
 			if ((!attacker->isTurret() && attackMask != WeaponType::GRENADEWEAPON) && (attackType == SharedWeaponObjectTemplate::RANGEDATTACK || attackMask == WeaponType::HEAVYWEAPON)) {
-				evadeTotal = evadeSkill = creoDefender->getSkillMod("saber_block");
+				int saberBlock = creoDefender->getSkillMod("saber_block");
+
+				// Ghosts: against another player, stacked saber_block attachments
+				// must not make the Jedi immune to every shot. PvE deflection, where
+				// a Jedi bouncing trooper fire is the point, keeps the raw value.
+				if (attacker->isPlayerCreature() && saberBlock > GHOSTS_SABER_BLOCK_CAP)
+					saberBlock = GHOSTS_SABER_BLOCK_CAP;
+
+				evadeTotal = evadeSkill = saberBlock;
 
 				if (evadeTotal > 0 && System::random(100) <= evadeTotal) {
 					hitResult = HitStatus::RICOCHET;
@@ -2379,15 +2417,6 @@ int CombatManager::getSpeedModifier(CreatureObject* attacker, WeaponObject* weap
 }
 
 // Toughness Mitigation
-
-// Ghosts: jedi mitigation caps. Skill/wearable/buff mods are additive and the
-// Ghosts itemisation can push them far past the stock design (observed live:
-// jedi_toughness 72, force_armor 75, which together leave ~7% of incoming
-// damage). Clamp each source independently so normal jedi are unaffected but
-// stacked gear cannot reach near-immunity.
-static const int GHOSTS_JEDI_TOUGHNESS_CAP = 25;
-static const int GHOSTS_FORCE_ARMOR_CAP = 35;
-static const int GHOSTS_FORCE_SHIELD_CAP = 35;
 
 float CombatManager::getDefenderToughnessModifier(CreatureObject* defender, int attackType, int damType, float damage) const {
 	ManagedReference<WeaponObject*> weapon = defender->getWeapon();
@@ -2601,6 +2630,7 @@ int CombatManager::getArmorReduction(TangibleObject* attacker, WeaponObject* wea
 	}
 
 	float jediMit = hitList->getJediMitigation();
+	float rolledDamage = damage;
 
 	if (!data.isForceAttack()) {
 		// Force Armor
@@ -2667,7 +2697,10 @@ int CombatManager::getArmorReduction(TangibleObject* attacker, WeaponObject* wea
 	// PSG
 	ManagedReference<ArmorObject*> psg = getPSGArmor(defender);
 
-	if (psg != nullptr && !psg->isVulnerable(damageType)) {
+	// Ghosts: a personal shield does not stop a blade. The 2026-11-30 "80%
+	// protection" pass lifted a PSG's lightsaber number from 10 to 80 too, which
+	// stacked with the armour step and left a saber doing single digits.
+	if (damageType != SharedWeaponObjectTemplate::LIGHTSABER && psg != nullptr && !psg->isVulnerable(damageType)) {
 		float armorReduction = getArmorObjectReduction(psg, damageType);
 		float dmgAbsorbed = damage;
 
@@ -2698,6 +2731,11 @@ int CombatManager::getArmorReduction(TangibleObject* attacker, WeaponObject* wea
 		float armorReduction = getArmorObjectReduction(armor, damageType);
 		float dmgAbsorbed = damage;
 
+		// Ghosts: a blade is never more than half stopped by a suit, whatever
+		// the piece's stored numbers say (see GHOSTS_LIGHTSABER_ARMOR_CAP).
+		if (damageType == SharedWeaponObjectTemplate::LIGHTSABER && armorReduction > GHOSTS_LIGHTSABER_ARMOR_CAP)
+			armorReduction = GHOSTS_LIGHTSABER_ARMOR_CAP;
+
 		// use only the damage applied to the armor for piercing (after the PSG takes some off)
 		damage *= getArmorPiercing(armor, armorPiercing);
 
@@ -2715,6 +2753,34 @@ int CombatManager::getArmorReduction(TangibleObject* attacker, WeaponObject* wea
 		Locker alocker(armor);
 
 		armor->inflictDamage(armor, 0, damage * 0.2, true, true);
+	}
+
+	// Ghosts: player-vs-player hits always land. Armour on the 2026-11-30 80%
+	// protection floor, a personal shield, force armour and the stock 25% PvP
+	// multiplier stack down to a few percent of the roll, which players report
+	// as "no damage" from both sides of a Jedi / bounty hunter fight. PvE still
+	// gets the full mitigation.
+	if (attacker->isPlayerCreature() && defender->isPlayerCreature()) {
+		float floor = rolledDamage * GHOSTS_PVP_MIN_DAMAGE_FRACTION;
+
+		if (damage < floor) {
+			// The mitigation spam may not claim to have absorbed more than the
+			// floor lets it take, so scale the recorded armour and shield
+			// mitigation down to the damage the floor actually allows.
+			float absorbed = Math::max(0.f, rolledDamage - floor);
+			int reportedArmor = hitList->getArmorMitigation();
+			int reportedPsg = hitList->getPsgMitigation();
+			float reportedTotal = reportedArmor + reportedPsg;
+
+			if (reportedTotal > absorbed) {
+				float scale = absorbed / reportedTotal;
+
+				hitList->setArmorMitigation((int)(reportedArmor * scale));
+				hitList->setPsgMitigation((int)(reportedPsg * scale));
+			}
+
+			damage = floor;
+		}
 	}
 
 	return damage;

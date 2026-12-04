@@ -96,8 +96,7 @@ object_tangible_wearables_armor_stormtrooper_armor_stormtrooper_helmet = object_
 	},
 
 	-- Damage types in WeaponObject
-	vulnerability = ACID + HEAT + STUN + LIGHTSABER,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 15,
 	actionEncumbrance = 16,
@@ -108,15 +107,15 @@ object_tangible_wearables_armor_stormtrooper_armor_stormtrooper_helmet = object_
 
 	maxCondition = 45000,
 
-	kinetic = 30,
-	energy = 30,
-	electricity = 30,
-	stun = 0,
-	blast = 30,
-	heat = 0,
-	cold = 30,
-	acid = 0,
-	lightSaber = 0
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 }
 
 ObjectTemplates:addTemplate(object_tangible_wearables_armor_stormtrooper_armor_stormtrooper_helmet, "object/tangible/wearables/armor/stormtrooper/armor_stormtrooper_helmet.iff")

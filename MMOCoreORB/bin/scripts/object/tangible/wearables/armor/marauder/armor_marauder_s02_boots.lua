@@ -124,8 +124,7 @@ object_tangible_wearables_armor_marauder_armor_marauder_s02_boots = object_tangi
 	},
 	
 	-- Damage types in WeaponObject
-	vulnerability = ELECTRICITY + COLD + STUN + LIGHTSABER,
-
+	
 	-- These are default Blue Frog stats
 	healthEncumbrance = 13,
 	actionEncumbrance = 8,
@@ -134,15 +133,15 @@ object_tangible_wearables_armor_marauder_armor_marauder_s02_boots = object_tangi
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 25,
-	energy = 15,
-	electricity = 0,
-	stun = 0,
-	blast = 15,
-	heat = 15,
-	cold = 0,
-	acid = 15,
-	lightSaber = 0
+	kinetic = 80,
+	energy = 80,
+	electricity = 80,
+	stun = 80,
+	blast = 80,
+	heat = 80,
+	cold = 80,
+	acid = 80,
+	lightSaber = 80,
 }
 
 ObjectTemplates:addTemplate(object_tangible_wearables_armor_marauder_armor_marauder_s02_boots, "object/tangible/wearables/armor/marauder/armor_marauder_s02_boots.iff")

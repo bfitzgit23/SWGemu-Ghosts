@@ -53,6 +53,8 @@ PoisonGasCloud2Command = {
  	areaAction = true,
 
 	combatSpam = "poisongascloud2",
+	animation = "fire_area",
+	animType = GENERATE_INTENSITY,
   	--clientEffect = "clienteffect/poisoncloud_effect.cef",
 
 stateEffects = {

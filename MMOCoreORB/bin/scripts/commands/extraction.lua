@@ -53,6 +53,8 @@ ExtractionCommand = {
  	areaAction = true,
 
 	combatSpam = "extraction",
+	animation = "fire_area",
+	animType = GENERATE_INTENSITY,
    	--clientEffect = "clienteffect/extraction_effect.cef",
 
 stateEffects = {

@@ -625,7 +625,18 @@ void LootManagerImplementation::addConditionDamage(TangibleObject* prototype) {
 	int conditionDmg = std::round(conditionMax / 3.f);
 
 	if (conditionDmg > 1) {
-		prototype->setConditionDamage(System::random(conditionDmg), false);
+		int damage = System::random(conditionDmg);
+
+		// Ghosts: armor never spawns below 80% condition, crafted or looted
+		if (prototype->isArmorObject()) {
+			int minCondition = (int)std::ceil(conditionMax * 0.8f);
+
+			if (conditionMax - damage < minCondition) {
+				damage = conditionMax - minCondition;
+			}
+		}
+
+		prototype->setConditionDamage(damage, false);
 	}
 }
 

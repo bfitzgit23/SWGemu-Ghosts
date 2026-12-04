@@ -351,6 +351,8 @@ bool PlayerCreationManager::createCharacter(ClientCreateCharacterCallback* callb
 
 	if (playerTemplate == nullptr) {
 		error("Unknown player template selected: " + raceFile);
+		client->sendMessage(new ClientCreateCharacterFailed("Unable to create character, please try again or pick a different species."));
+
 		return false;
 	}
 
@@ -382,6 +384,8 @@ bool PlayerCreationManager::createCharacter(ClientCreateCharacterCallback* callb
 
 	if (playerCreature == nullptr) {
 		error("Could not create player with template: " + raceFile);
+		client->sendMessage(new ClientCreateCharacterFailed("Unable to create character, please try again or pick a different species."));
+
 		return false;
 	}
 
@@ -438,6 +442,8 @@ bool PlayerCreationManager::createCharacter(ClientCreateCharacterCallback* callb
 				ManagedReference<Account*> playerAccount = ghost->getAccount();
 
 				if (playerAccount == nullptr) {
+					error("No account found while creating a character for account " + String::valueOf(client->getAccountID()));
+					client->sendMessage(new ClientCreateCharacterFailed("Unable to create character: your account could not be loaded. Please log out and back in, then try again."));
 					playerCreature->destroyPlayerCreatureFromDatabase(true);
 					return false;
 				}
@@ -748,10 +754,16 @@ void PlayerCreationManager::addProfessionStartingItems(CreatureObject* creature,
 	auto itemTemplates = professionData->getProfessionItems(
 			clientTemplate);
 
+	// Ghosts: custom playable species have no per-species block in the
+	// profession defaults. Fall back to the human loadout for the equippable
+	// items instead of skipping the rest of the starting kit.
 	if (itemTemplates == nullptr)
-		return;
+		itemTemplates = professionData->getProfessionItems(
+				"object/creature/player/shared_human_male.iff");
 
-	for (int i = 0; i < itemTemplates->size(); ++i) {
+	const int startingItemCount = itemTemplates != nullptr ? itemTemplates->size() : 0;
+
+	for (int i = 0; i < startingItemCount; ++i) {
 		String itemTemplate = itemTemplates->get(i);
 		if (itemTemplate.isEmpty())
 			continue;

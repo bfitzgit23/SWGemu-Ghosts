@@ -12,6 +12,7 @@
 #include "server/zone/packets/object/ObjectMenuResponse.h"
 #include "server/zone/objects/player/sui/callbacks/ColorGogglesSuiCallback.h"
 #include "server/zone/ZoneServer.h"
+#include "server/zone/objects/tangible/components/ArmorColorPalettes.h"
 #include "templates/customization/AssetCustomizationManagerTemplate.h"
 
 void GogglesObjectMenuComponent::fillObjectMenuResponse(SceneObject* sceneObject, ObjectMenuResponse* menuResponse, CreatureObject* player) const {
@@ -50,19 +51,24 @@ int GogglesObjectMenuComponent::handleObjectMenuSelect(SceneObject* sceneObject,
 
 		if (server != nullptr) {
 
-			// The color index.
-			String appearanceFilename = sceneObject->getObjectTemplate()->getAppearanceFilename();
-			VectorMap<String, Reference<CustomizationVariable*> > variables;
-			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
+			// Colour variables only: a body-shape slider or a mesh without customization
+			// data would open an empty colour box and make the goggles look uncolour-able.
+			Vector<String> palettes;
+			ArmorColorPalettes::palettes(sceneObject->getObjectTemplate(), palettes);
+
+			if (palettes.isEmpty()) {
+				player->sendSystemMessage("These goggles cannot be recolored.");
+				return 0;
+			}
 
 			// The Sui Box.
 			ManagedReference<SuiColorBox*> cbox = new SuiColorBox(player, SuiWindowType::COLOR_GOGGLES);
 			cbox->setCallback(new ColorGogglesSuiCallback(server));
 
-			if (selectedID == 81)
-				cbox->setColorPalette(variables.elementAt(1).getKey());
+			if (selectedID == 81 && palettes.size() > 1)
+				cbox->setColorPalette(palettes.get(1));
 			else
-				cbox->setColorPalette(variables.elementAt(0).getKey());
+				cbox->setColorPalette(palettes.get(0));
 
 			cbox->setUsingObject(sceneObject);
 

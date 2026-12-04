@@ -2383,6 +2383,12 @@ bool CreatureObjectImplementation::verifyCredits(int credits) {
 void CreatureObjectImplementation::notifyLoadFromDatabase() {
 	TangibleObjectImplementation::notifyLoadFromDatabase();
 
+	// A saved invisibility flag must not survive a login: the expiry/reveal
+	// task does not, and inserting an unattackable invisible player leaves
+	// nearby clients without a create. Clear it before zone insertion.
+	if (isPlayerCreature() && isInvisible())
+		setInvisible(false);
+
 	// info(true) << getDisplayedName() << " --  CreatureObjectImplementation::notifyLoadFromDatabase called";
 
 	/*
@@ -3084,6 +3090,9 @@ void CreatureObjectImplementation::renewBuff(uint32 buffCRC, int duration, bool 
 bool CreatureObjectImplementation::removeBuff(uint32 buffcrc) {
 	Reference<Buff*> buff = getBuff(buffcrc);
 
+	if (buffcrc == STRING_HASHCODE("skill_buff_invisible"))
+		setInvisible(false);
+
 	//BuffList::removeBuff checks to see if the buffcrc exists in the map.
 	bool ret = creatureBuffs.removeBuff(buffcrc);
 
@@ -3116,6 +3125,9 @@ void CreatureObjectImplementation::removeBuff(Buff* buff) {
 
 	uint32 buffcrc = buff->getBuffCRC();
 
+	if (buffcrc == STRING_HASHCODE("skill_buff_invisible"))
+		setInvisible(false);
+
 	//BuffList::removeBuff checks to see if the buffcrc exists in the map.
 	creatureBuffs.removeBuff(buff);
 }
@@ -3127,6 +3139,9 @@ void CreatureObjectImplementation::clearBuffs(bool updateclient, bool removeAll)
 		GhostsReviveBuffs::save(asCreatureObject());
 
 	creatureBuffs.clearBuffs(updateclient, removeAll);
+
+	if (isPlayerCreature() && isInvisible() && !hasBuff(STRING_HASHCODE("skill_buff_invisible")))
+		setInvisible(false);
 }
 
 void CreatureObjectImplementation::notifyPostureChange(int newPosture) {

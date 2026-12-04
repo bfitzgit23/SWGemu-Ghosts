@@ -98,6 +98,18 @@
 #include "server/zone/objects/creature/commands/ClearCompletedQuestCommand.h"
 #include "server/zone/objects/creature/commands/ClearVeteranRewardCommand.h"
 #include "server/zone/objects/creature/commands/ClientQualifiedForSkillCommand.h"
+#include "server/zone/objects/creature/commands/CloakCommand.h"
+#include "server/zone/objects/creature/commands/BactaJabCommand.h"
+#include "server/zone/objects/creature/commands/BhShieldCommand.h"
+#include "server/zone/objects/creature/commands/ExtractionCommand.h"
+#include "server/zone/objects/creature/commands/InvisibleCommand.h"
+#include "server/zone/objects/creature/commands/PistolWhip1Command.h"
+#include "server/zone/objects/creature/commands/PistolWhip2Command.h"
+#include "server/zone/objects/creature/commands/PoisonGasCloud1Command.h"
+#include "server/zone/objects/creature/commands/PoisonGasCloud2Command.h"
+#include "server/zone/objects/creature/commands/StrangulationCommand.h"
+#include "server/zone/objects/creature/commands/UndergroundExplosion1Command.h"
+#include "server/zone/objects/creature/commands/UndergroundExplosion2Command.h"
 #include "server/zone/objects/creature/commands/CloneCommand.h"
 #include "server/zone/objects/creature/commands/CloseContainerCommand.h"
 #include "server/zone/objects/creature/commands/CloseLotteryContainerCommand.h"
@@ -175,6 +187,7 @@
 #include "server/zone/objects/creature/commands/DiveShotCommand.h"
 #include "server/zone/objects/creature/commands/DizzyAttackCommand.h"
 #include "server/zone/objects/creature/commands/DoubleTapCommand.h"
+#include "server/zone/objects/creature/commands/DragFromShadowsCommand.h"
 #include "server/zone/objects/creature/commands/DragIncapacitatedPlayerCommand.h"
 #include "server/zone/objects/creature/commands/DrainForceCommand.h"
 #include "server/zone/objects/creature/commands/DuelCommand.h"
@@ -235,6 +248,7 @@
 #include "server/zone/objects/creature/commands/ForceArmor1Command.h"
 #include "server/zone/objects/creature/commands/ForceArmor2Command.h"
 #include "server/zone/objects/creature/commands/ForceChokeCommand.h"
+#include "server/zone/objects/creature/commands/ForceCloakCommand.h"
 #include "server/zone/objects/creature/commands/ForceCommandCommand.h"
 #include "server/zone/objects/creature/commands/ForceCureDiseaseCommand.h"
 #include "server/zone/objects/creature/commands/ForceCurePoisonCommand.h"
@@ -508,6 +522,18 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<ClearCompletedQuestCommand>(String("clearCompletedQuest").toLowerCase());
 	commandFactory.registerCommand<ClearVeteranRewardCommand>(String("clearVeteranReward").toLowerCase());
 	commandFactory.registerCommand<ClientQualifiedForSkillCommand>(String("clientQualifiedForSkill").toLowerCase());
+	commandFactory.registerCommand<CloakCommand>(String("cloak").toLowerCase());
+	commandFactory.registerCommand<BactaJabCommand>(String("bactaJab").toLowerCase());
+	commandFactory.registerCommand<BhShieldCommand>(String("bhshield").toLowerCase());
+	commandFactory.registerCommand<ExtractionCommand>(String("extraction").toLowerCase());
+	commandFactory.registerCommand<InvisibleCommand>(String("invisible").toLowerCase());
+	commandFactory.registerCommand<PistolWhip1Command>(String("pistolWhip1").toLowerCase());
+	commandFactory.registerCommand<PistolWhip2Command>(String("pistolWhip2").toLowerCase());
+	commandFactory.registerCommand<PoisonGasCloud1Command>(String("poisonGasCloud1").toLowerCase());
+	commandFactory.registerCommand<PoisonGasCloud2Command>(String("poisonGasCloud2").toLowerCase());
+	commandFactory.registerCommand<StrangulationCommand>(String("strangulation").toLowerCase());
+	commandFactory.registerCommand<UndergroundExplosion1Command>(String("undergroundExplosion1").toLowerCase());
+	commandFactory.registerCommand<UndergroundExplosion2Command>(String("undergroundExplosion2").toLowerCase());
 	commandFactory.registerCommand<CloneCommand>(String("clone").toLowerCase());
 	commandFactory.registerCommand<CloseContainerCommand>(String("closeContainer").toLowerCase());
 	commandFactory.registerCommand<ColorlightsCommand>(String("colorlights").toLowerCase());
@@ -584,6 +610,7 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<DiveShotCommand>(String("diveShot").toLowerCase());
 	commandFactory.registerCommand<DizzyAttackCommand>(String("dizzyAttack").toLowerCase());
 	commandFactory.registerCommand<DoubleTapCommand>(String("doubleTap").toLowerCase());
+	commandFactory.registerCommand<DragFromShadowsCommand>(String("dragFromShadows").toLowerCase());
 	commandFactory.registerCommand<DragIncapacitatedPlayerCommand>(String("dragIncapacitatedPlayer").toLowerCase());
 	commandFactory.registerCommand<DrainForceCommand>(String("drainForce").toLowerCase());
 	commandFactory.registerCommand<DuelCommand>(String("duel").toLowerCase());
@@ -645,6 +672,7 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<ForceArmor1Command>(String("forceArmor1").toLowerCase());
 	commandFactory.registerCommand<ForceArmor2Command>(String("forceArmor2").toLowerCase());
 	commandFactory.registerCommand<ForceChokeCommand>(String("forceChoke").toLowerCase());
+	commandFactory.registerCommand<ForceCloakCommand>(String("forceCloak").toLowerCase());
 	commandFactory.registerCommand<ForceCommandCommand>(String("forceCommand").toLowerCase());
 	commandFactory.registerCommand<ForceCureDiseaseCommand>(String("forceCureDisease").toLowerCase());
 	commandFactory.registerCommand<ForceCurePoisonCommand>(String("forceCurePoison").toLowerCase());
