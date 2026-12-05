@@ -15,7 +15,7 @@
       10. Defeating the path-specific champion grants the master box
       11. Revan Clone fight has no time limit; it fails only if the player dies or leaves
       12. Phase 2 keeps its 5 minute despawn timer
-      13. 1 hour retry cooldown on failure
+      13. No retry cooldown; a failed trial can be restarted immediately
 
     FRS rank check:
       Light Jedi  = getFrsRank() >= 10 (Light council)
@@ -43,7 +43,6 @@ local FRS_RANK_NEEDED         = 10
 local REVAN_DESPAWN_MS        = 300000   -- 5 minutes (phase 2 only)
 local TRIAL_MONITOR_MS        = 5000     -- liveness check for the phase 1 clone
 local TRIAL_ABANDON_RANGE     = 600      -- metres; leaving this far counts as abandoning
-local RETRY_COOLDOWN_SECS     = 3600     -- 1 hour
 
 -- Spawn offset from player (50m north)
 local SPAWN_OFFSET_X = 0
@@ -327,26 +326,6 @@ function MasterTrial:onSeekFinalTrial(pCreature, pNPC)
         return
     end
 
-    -- Check cooldown
-    local lastFail = tonumber(rsd(pCreature, "master_trial_fail_time")) or 0
-    if lastFail > 0 then
-        local elapsed = os.time() - lastFail
-        if elapsed < RETRY_COOLDOWN_SECS then
-            local remaining = RETRY_COOLDOWN_SECS - elapsed
-            local mins = math.ceil(remaining / 60)
-            if alignment == "dark" then
-                darkMsg(pCreature, "You failed. The dark side remembers weakness.")
-                darkMsg(pCreature, "You must wait " .. mins .. " more minutes before the trial can be attempted again.")
-            else
-                gkSay(pCreature, "You were not ready. Rest. Reflect. The Force needs time to restore itself.")
-                gkSay(pCreature, "You must wait " .. mins .. " more minutes before attempting the trial again.")
-            end
-            return
-        else
-            wsd(pCreature, "master_trial_fail_time", "0")
-        end
-    end
-
     -- Check if trial already active
     if rsd(pCreature, "master_trial_active") == "1" then
         local revanID = tonumber(rsd(pCreature, "master_revan_id")) or 0
@@ -462,7 +441,7 @@ end
 
 function MasterTrial:gatekeeperDialogueLight14(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "Fail... and you will wait one hour before you may try again. He does not take prisoners.")
+    gkSay(pCreature, "Fail... and you may try again when you are ready. He does not take prisoners.")
     createEvent(3500, "MasterTrial", "gatekeeperDialogueLight15", pCreature, "")
 end
 
@@ -543,7 +522,7 @@ end
 
 function MasterTrial:gatekeeperDialogueDark13(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "Fall before him... and you will wait one hour. Weakness is not forgotten in the dark side.")
+    darkMsg(pCreature, "Fall before him... and you may try again when you are ready. Weakness is not forgotten in the dark side.")
     createEvent(3500, "MasterTrial", "gatekeeperDialogueDark14", pCreature, "")
 end
 
@@ -724,7 +703,7 @@ function MasterTrial:checkRevanDespawn(pCreature, phase)
     local pRevan = getSceneObject(revanID)
     if pRevan == nil then return end
 
-    -- Phase 2 Revan still alive after 5 minutes - despawn and apply cooldown
+    -- Phase 2 champion still alive after 5 minutes - despawn and end the attempt
     local ok, isDead = pcall(function() return CreatureObject(pRevan):isDead() end)
     if ok and isDead then return end
 
@@ -954,24 +933,6 @@ function MasterTrial:onSeekFinalConfrontation(pCreature, pNPC)
         return
     end
 
-    -- Check cooldown
-    local lastFail = tonumber(rsd(pCreature, "master_trial2_fail_time")) or 0
-    if lastFail > 0 then
-        local elapsed = os.time() - lastFail
-        if elapsed < RETRY_COOLDOWN_SECS then
-            local remaining = RETRY_COOLDOWN_SECS - elapsed
-            local mins = math.ceil(remaining / 60)
-            if alignment == "dark" then
-                darkMsg(pCreature, "Luke Skywalker cannot be challenged again yet. " .. mins .. " minutes remain.")
-            else
-                gkSay(pCreature, "The Force is not yet settled. " .. mins .. " minutes remain before you may try again.")
-            end
-            return
-        else
-            wsd(pCreature, "master_trial2_fail_time", "0")
-        end
-    end
-
     -- Begin Phase 2 dialogue
     MasterTrial:beginFinalDialogue(pCreature, alignment)
 end
@@ -1016,7 +977,7 @@ end
 
 function MasterTrial:finalDialogueLight6(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "If you fall... you will wait. And you will try again. The Force does not abandon the worthy.")
+    gkSay(pCreature, "If you fall... you will try again. The Force does not abandon the worthy.")
     createEvent(3500, "MasterTrial", "finalDialogueLight7", pCreature, "")
 end
 
@@ -1072,7 +1033,7 @@ end
 
 function MasterTrial:finalDialogueDark6(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "If you fall... you wait. You are not above consequence.")
+    darkMsg(pCreature, "If you fall... you try again. You are not above consequence.")
     createEvent(3500, "MasterTrial", "finalDialogueDark7", pCreature, "")
 end
 
@@ -1349,18 +1310,12 @@ function MasterTrial:onTrialFailed(pCreature, phase)
 
     MasterTrial:resetTrialState(pCreature)
 
-    if phase == 2 then
-        wsd(pCreature, "master_trial2_fail_time", tostring(os.time()))
-    else
-        wsd(pCreature, "master_trial_fail_time", tostring(os.time()))
-    end
-
     if alignment == "dark" then
         darkMsg(pCreature, "You have failed. The dark side does not forgive weakness easily.")
-        darkMsg(pCreature, "Return in one hour and try again. Use the time wisely.")
+        darkMsg(pCreature, "Return and try again when you are ready.")
     else
         gkSay(pCreature, "You were not ready. There is no shame in this - only a lesson.")
-        gkSay(pCreature, "Return in one hour. The Force will be waiting.")
+        gkSay(pCreature, "Return and try again when you are ready. The Force will be waiting.")
     end
 end
 
