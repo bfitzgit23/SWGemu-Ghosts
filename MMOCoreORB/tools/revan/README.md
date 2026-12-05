@@ -120,6 +120,17 @@ CreatureObject inventory):
 Then verify appearance, MEDIUM rating, nine 85s and the race list, and kill the
 Revan boss to observe the 1% roll.
 
+## Post-deploy check
+
+`check_live.py` asserts the live `config.lua` mount, the client 87/86 order, the
+published archive/cfg hashes, the two tables and seven Revan files inside the TRE,
+and that `core3` is active:
+
+```sh
+cd /home/bossman/Desktop/SWGemu-Ghosts/MMOCoreORB
+python3 tools/revan/check_live.py
+```
+
 ## Rollback
 
 * client: remove the two `searchTree_00_8x` lines, restore the previous manifest,
