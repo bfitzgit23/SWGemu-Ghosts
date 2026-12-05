@@ -677,7 +677,7 @@ function MasterTrial:onTrialPlayerLoggedOut(pCreature, params)
             end
         end
 
-        -- Logging out mid-fight is abandoning the trial: same cooldown as
+        -- Logging out mid-fight is abandoning the trial: same failure path as
         -- dying or walking away, so it cannot be used to dodge a failure.
         MasterTrial:onTrialFailed(pCreature, 1)
     else
