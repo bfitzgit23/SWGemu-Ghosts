@@ -32,6 +32,11 @@
 #include "server/zone/objects/creature/commands/CombatQueueCommand.h"
 #include "server/zone/objects/creature/commands/SquadLeaderCommand.h"
 #include "server/zone/objects/creature/commands/ForceHealQueueCommand.h"
+#include "server/zone/objects/creature/commands/BattleMeditationCommand.h"
+#include "server/zone/objects/creature/commands/ForceLightningCone1Command.h"
+#include "server/zone/objects/creature/commands/ForceLightningCone2Command.h"
+#include "server/zone/objects/creature/commands/ForceLightningSingle1Command.h"
+#include "server/zone/objects/creature/commands/ForceLightningSingle2Command.h"
 #include "server/zone/objects/creature/commands/JediQueueCommand.h"
 #include "server/zone/objects/creature/commands/effect/StateEffect.h"
 #include "server/zone/objects/creature/commands/effect/DotEffect.h"
@@ -891,6 +896,17 @@ void CommandConfigManager::registerCommands() {
 	registerCommands2();
 	registerCommands3();
 	registerCommands4();
+
+	// Custom Jedi abilities have Lua configuration scripts, but AddCommand()
+	// only configures commands that already exist. Register their existing
+	// command classes here so the command table rows are not skipped.
+	commandFactory.registerCommand<BattleMeditationCommand>(String("battleMeditation").toLowerCase());
+	commandFactory.registerCommand<ForceLightningSingle1Command>(String("electricJudgmentSingle1").toLowerCase());
+	commandFactory.registerCommand<ForceLightningSingle1Command>(String("electricJudgement").toLowerCase());
+	commandFactory.registerCommand<ForceLightningSingle1Command>(String("electricJudgment").toLowerCase());
+	commandFactory.registerCommand<ForceLightningSingle2Command>(String("electricJudgmentSingle2").toLowerCase());
+	commandFactory.registerCommand<ForceLightningCone1Command>(String("electricJudgmentCone1").toLowerCase());
+	commandFactory.registerCommand<ForceLightningCone2Command>(String("electricJudgmentCone2").toLowerCase());
 
 	//Space Commands
 	commandFactory.registerCommand<CommCommand>(String("comm").toLowerCase());

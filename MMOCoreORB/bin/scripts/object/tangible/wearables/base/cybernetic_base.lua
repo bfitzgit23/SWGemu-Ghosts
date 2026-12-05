@@ -1,3 +1,9 @@
+if object_tangible_wearables_base_shared_cybernetic_base == nil then
+	object_tangible_wearables_base_shared_cybernetic_base = SharedObjectTemplate:new {
+		clientTemplateFileName = "object/tangible/wearables/base/shared_cybernetic_base.iff",
+	}
+end
+
 --Copyright (C) 2010 <SWGEmu>
 
 

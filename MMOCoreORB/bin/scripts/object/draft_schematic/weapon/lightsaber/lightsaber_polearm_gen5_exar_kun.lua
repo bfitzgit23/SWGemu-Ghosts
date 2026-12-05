@@ -1,6 +1,7 @@
 object_draft_schematic_weapon_lightsaber_lightsaber_polearm_gen5_exar_kun = object_draft_schematic_weapon_lightsaber_shared_lightsaber_polearm_gen5_exar_kun:new {
 
  templateType = DRAFTSCHEMATIC,
+   gameObjectType = 2049,
 
    customObjectName = "Exar Kun's Saberstaff 5th Generation",
 

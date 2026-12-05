@@ -1,3 +1,9 @@
+if object_weapon_ranged_rifle_shared_rifle_carbonite_cold_rifle == nil then
+	object_weapon_ranged_rifle_shared_rifle_carbonite_cold_rifle = SharedObjectTemplate:new {
+		clientTemplateFileName = "object/weapon/ranged/rifle/shared_rifle_carbonite_cold_rifle.iff",
+	}
+end
+
 --Copyright (C) 2010 <SWGEmu>
 
 

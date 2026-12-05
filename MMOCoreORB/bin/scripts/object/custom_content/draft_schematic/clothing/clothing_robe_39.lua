@@ -1,6 +1,7 @@
 object_draft_schematic_clothing_clothing_robe_39 = object_draft_schematic_clothing_shared_clothing_robe_39:new {
 
    templateType = DRAFTSCHEMATIC,
+   gameObjectType = 2049,
 
    customObjectName = "New Robe 39",
 

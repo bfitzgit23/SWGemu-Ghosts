@@ -44,6 +44,7 @@
 object_draft_schematic_clothing_clothing_armor_jedi_belt_03 = object_draft_schematic_clothing_shared_clothing_armor_jedi_belt_03:new {
 
    	templateType = DRAFTSCHEMATIC,
+   gameObjectType = 2049,
 
    	customObjectName = "Relic Gathering Belt : Harvest",
 

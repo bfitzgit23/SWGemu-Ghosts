@@ -751,6 +751,7 @@ includeFile("groups/collectiontiertwo.lua")
 includeFile("groups/collectiontierthree.lua")
 includeFile("groups/collectiondiamond.lua")
 includeFile("groups/npc/dungeon_trash.lua")
+includeFile("groups/npc/dungeon_trash_rare.lua")
 
 -- Mustafar hunt trophies, boss relics
 includeFile("groups/mustafar_hunt_blistmok.lua")

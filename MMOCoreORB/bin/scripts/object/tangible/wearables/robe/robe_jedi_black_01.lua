@@ -42,6 +42,8 @@
 
 
 object_tangible_wearables_robe_robe_jedi_black_01 = object_tangible_wearables_robe_shared_robe_jedi_black_01:new {
+   templateType = CLOTHINGOBJECT,
+   gameObjectType = 16777221,
 
 	playerRaces = { "object/creature/player/abyssin_male.iff",
 				"object/creature/player/abyssin_female.iff",

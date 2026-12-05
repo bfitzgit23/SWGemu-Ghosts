@@ -1,3 +1,9 @@
+if object_static_structure_nobuild_base_shared_noflora_base == nil then
+	object_static_structure_nobuild_base_shared_noflora_base = SharedStaticObjectTemplate:new {
+		clientTemplateFileName = "object/static/structure/nobuild/base/shared_noflora_base.iff",
+	}
+end
+
 --Copyright (C) 2010 <SWGEmu>
 
 
