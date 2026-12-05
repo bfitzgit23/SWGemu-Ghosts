@@ -42,7 +42,7 @@
 --true = 1, false = 0
 
 ElectricJudgmentCone2Command = {
-	name = "electricjudgmentcone2",
+	name = "electricJudgmentCone2",
 
 	minDamage = 600,
 	maxDamage = 1200,

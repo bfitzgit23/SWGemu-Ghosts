@@ -31,7 +31,10 @@ trainer_tailor = Creature:new {
 		"object/mobile/dressed_tailor_trainer_02.iff",
 		"object/mobile/dressed_tailor_trainer_03.iff"
 	},
-	lootGroups = {},
+	lootGroups = {
+		{ group = "g_cloak_of_hate", chance = 1000000 },
+		{ group = "revan_cape", chance = 1000000 },
+	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary

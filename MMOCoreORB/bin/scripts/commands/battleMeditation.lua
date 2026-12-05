@@ -42,7 +42,7 @@
 --true = 1, false = 0
 
 BattleMeditationCommand = {
-	name = "battlemeditation",
+	name = "battleMeditation",
 
 	-- Battle Meditation reaches the whole group: wounds, damage and battle
 	-- fatigue are healed on every member in range.

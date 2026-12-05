@@ -1,5 +1,5 @@
 jedi_grand_master_trainer = Creature:new {
-	objectName = "",
+	objectName = "@mob/creature_names:trainer_jedi_grand_master",
 	customName = "Grand Jedi Master Trainer",
 	randomNameType = NAME_GENERIC,
 	randomNameTag = false,

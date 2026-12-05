@@ -42,7 +42,7 @@
 --true = 1, false = 0
 
 ElectricJudgmentSingle1Command = {
-	name = "electricjudgmentsingle1",
+	name = "electricJudgmentSingle1",
 
 	minDamage = 400,
 	maxDamage = 700,

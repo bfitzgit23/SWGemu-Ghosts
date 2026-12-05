@@ -1,5 +1,5 @@
 jedi_dark_lord_trainer = Creature:new {
-	objectName = "",
+	objectName = "@mob/creature_names:trainer_jedi_dark_lord",
 	customName = "Dark Jedi Lord Trainer",
 	randomNameType = NAME_GENERIC,
 	randomNameTag = false,

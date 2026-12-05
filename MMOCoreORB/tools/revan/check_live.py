@@ -103,7 +103,7 @@ def main():
           "R01 appearance table has 56 Revan .sat entries (armor_revan_ count %d)" % table.count(b"armor_revan_"))
     missing = [name for name in FILES if name not in archive["files"]]
     check(not missing, "merged R01 contains both tables, helmet/robe/cape IFFs and three STFs")
-    check(archive["count"] == 192, "merged R01 has 192 entries (got %d)" % archive["count"])
+    check(archive["count"] == 194, "merged R01 has 194 entries (got %d)" % archive["count"])
     for variant in ("sith_hup", "sith_hdn", "jedi_hup", "jedi_hdn"):
         path = "object/tangible/wearables/armor/mandalorian/shared_armor_revan_%s_r01.iff" % variant
         data = archive["files"].get(path, b"")
