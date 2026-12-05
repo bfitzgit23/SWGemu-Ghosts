@@ -69,8 +69,8 @@ def main():
     client = (TRE / "swgemu_live.cfg").read_bytes().decode("latin1")
     mounts = {int(n): f for n, f in re.findall(
         r"(?im)^searchTree_00_(-?\d+)[ \t]*=[ \t]*(\S+)", client)}
-    check(mounts.get(87) == R09, "client mount 87 is %s" % R09)
-    check(mounts.get(86) == R01, "client mount 86 is %s" % R01)
+    check(mounts.get(92) == R09, "client mount 92 is %s" % R09)
+    check(mounts.get(91) == R01, "client mount 91 is %s" % R01)
     check(mounts.get(76, "").lower() == "ghosts10.tre", "ghosts10 is at 76")
     check(mounts.get(57, "").lower().startswith("mtg_patch_013"), "mtg_patch_013 is at 57")
 
@@ -86,7 +86,7 @@ def main():
     archive = read(str(TRE / R01))
     shadowing = []
     for prio, name in sorted(mounts.items(), reverse=True):
-        if prio <= 86:
+        if prio <= 91:
             break
         path = TRE / name
         if not path.exists():

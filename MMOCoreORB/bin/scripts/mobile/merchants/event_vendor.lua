@@ -28,7 +28,10 @@ eventvendor = Creature:new {
 	diet = HERBIVORE,
 
 	templates = {"object/mobile/gungan_s04_male.iff"},
-	lootGroups = {},
+	lootGroups = {
+		{ group = "g_cloak_of_hate", chance = 1000000 },
+		{ group = "revan_cape", chance = 1000000 },
+	},
 	weapons = {},
 	conversationTemplate = "eventVendorConvoTemplate",
 	attacks = {

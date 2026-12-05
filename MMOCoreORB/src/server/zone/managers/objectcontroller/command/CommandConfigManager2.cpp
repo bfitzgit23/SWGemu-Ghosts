@@ -486,7 +486,8 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<AuctionsayCommand>(String("auctionsay").toLowerCase());
 	commandFactory.registerCommand<AvoidIncapacitationCommand>(String("avoidIncapacitation").toLowerCase());
 	commandFactory.registerCommand<BandFlourishCommand>(String("bandFlourish").toLowerCase());
-	commandFactory.registerCommand<BattleMeditationCommand>(String("battleMeditation").toLowerCase());
+	commandFactory.registerCommand<BattleMeditationCommand>(String("battleMeditation"));
+	commandFactory.registerCommand<BattleMeditationCommand>(String("battle meditation"));
 	commandFactory.registerCommand<ForceReviveCommand>(String("forceRevive").toLowerCase());
 		commandFactory.registerCommand<BattlefieldStatusCommand>(String("battlefieldStatus").toLowerCase());
 	commandFactory.registerCommand<Berserk1Command>(String("berserk1").toLowerCase());
@@ -621,10 +622,11 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<EditBankCommand>(String("editBank").toLowerCase());
 	commandFactory.registerCommand<EditBankAccountCommand>(String("editBankAccount").toLowerCase());
 	commandFactory.registerCommand<EditStatsCommand>(String("editStats").toLowerCase());
-					commandFactory.registerCommand<ElectricJudgmentCone1Command>(String("electricJudgmentCone1").toLowerCase());
-	commandFactory.registerCommand<ElectricJudgmentCone2Command>(String("electricJudgmentCone2").toLowerCase());
-	commandFactory.registerCommand<ElectricJudgmentSingle1Command>(String("electricJudgmentSingle1").toLowerCase());
-	commandFactory.registerCommand<ElectricJudgmentSingle2Command>(String("electricJudgmentSingle2").toLowerCase());
+					commandFactory.registerCommand<ElectricJudgmentCone1Command>(String("electricJudgmentCone1"));
+	commandFactory.registerCommand<ElectricJudgmentCone2Command>(String("electricJudgmentCone2"));
+	commandFactory.registerCommand<ElectricJudgmentSingle1Command>(String("electricJudgmentSingle1"));
+	commandFactory.registerCommand<ElectricJudgmentSingle1Command>(String("electricJudgement"));
+	commandFactory.registerCommand<ElectricJudgmentSingle2Command>(String("electricJudgmentSingle2"));
 	commandFactory.registerCommand<EmboldenpetsCommand>(String("emboldenpets").toLowerCase());
 	commandFactory.registerCommand<EmptyMailTargetCommand>(String("emptyMailTarget").toLowerCase());
 	commandFactory.registerCommand<EndDuelCommand>(String("endDuel").toLowerCase());
