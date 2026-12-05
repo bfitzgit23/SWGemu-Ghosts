@@ -2337,3 +2337,9 @@ includeFile("items/mustafar_glowing_2a.lua")
 includeFile("items/mustafar_glowing_2b.lua")
 includeFile("items/mustafar_glowing_3a.lua")
 includeFile("items/mustafar_glowing_3b.lua")
+
+-- Revan helmets (co-dev drop R01).
+includeFile("items/armor/ghosts_revan_sith_hup.lua")
+includeFile("items/armor/ghosts_revan_sith_hdn.lua")
+includeFile("items/armor/ghosts_revan_jedi_hup.lua")
+includeFile("items/armor/ghosts_revan_jedi_hdn.lua")

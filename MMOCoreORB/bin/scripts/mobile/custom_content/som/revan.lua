@@ -30,6 +30,10 @@ revan = Creature:new {
 	templates = {"object/mobile/som/blackguard_wilder.iff"},
 	lootGroups = {
 		{
+			groups = {{group = "ghosts_revan_helmets", chance = 10000000}},
+			lootChance = 100000
+		},
+		{
 			groups = {
 				{group = "mustafar_glowing_elite", chance = 10000000},
 			},

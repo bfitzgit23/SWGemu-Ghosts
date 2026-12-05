@@ -55,3 +55,9 @@ includeFile("tangible/wearables/armor/mandalorian/armor_mandalorian_gloves.lua")
 includeFile("tangible/wearables/armor/mandalorian/armor_mandalorian_helmet.lua")
 includeFile("tangible/wearables/armor/mandalorian/armor_mandalorian_leggings.lua")
 includeFile("tangible/wearables/armor/mandalorian/armor_mandalorian_shoes.lua")
+
+-- Revan helmets (co-dev drop R01).
+includeFile("tangible/wearables/armor/mandalorian/armor_revan_sith_hup_r01.lua")
+includeFile("tangible/wearables/armor/mandalorian/armor_revan_sith_hdn_r01.lua")
+includeFile("tangible/wearables/armor/mandalorian/armor_revan_jedi_hup_r01.lua")
+includeFile("tangible/wearables/armor/mandalorian/armor_revan_jedi_hdn_r01.lua")

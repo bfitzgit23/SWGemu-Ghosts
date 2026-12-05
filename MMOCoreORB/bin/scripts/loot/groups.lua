@@ -761,3 +761,10 @@ includeFile("groups/mustafar_storm_lord_loot.lua")
 
 includeFile("groups/mustafar_glowing.lua")
 includeFile("groups/mustafar_glowing_elite.lua")
+
+-- Revan helmets (co-dev drop R01).
+includeFile("groups/armor/ghosts_revan_helmets.lua")
+includeFile("groups/armor/ghosts_revan_drop_sith_hup.lua")
+includeFile("groups/armor/ghosts_revan_drop_sith_hdn.lua")
+includeFile("groups/armor/ghosts_revan_drop_jedi_hup.lua")
+includeFile("groups/armor/ghosts_revan_drop_jedi_hdn.lua")
