@@ -3484,6 +3484,20 @@ bool PlayerObjectImplementation::isJournalQuestTaskComplete(unsigned int questCr
 }
 
 void PlayerObjectImplementation::setJediState(int state, bool notifyClient) {
+	// Keep the login character-list flag in sync. The client uses character
+	// type 2 in EnumerateCharacterId to place the character in the Pre-Pub9
+	// Jedi / Force Sensitive slot. Update even when the zone-side state is
+	// unchanged, so existing Jedi get the flag on their next login.
+	auto playerCreature = getParentRecursively(SceneObjectType::PLAYERCREATURE).castTo<CreatureObject*>();
+	uint64 characterOID = (playerCreature != nullptr) ? playerCreature->getObjectID() : getObjectID();
+
+	if (characterOID != 0) {
+		StringBuffer query;
+		query << "UPDATE characters SET jedi = " << (state >= 1 ? 1 : 0)
+			  << " WHERE character_oid = " << characterOID;
+		ServerDatabase::instance()->executeStatement(query);
+	}
+
 	if (jediState == state)
 		return;
 

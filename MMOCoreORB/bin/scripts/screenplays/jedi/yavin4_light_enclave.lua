@@ -156,8 +156,8 @@ function Yavin4LightEnclaveScreenPlay:notifyEnteredEnclave(pArea, pLifeform)
 		if status == nil then status = "" end
 		if alignment == nil then alignment = "" end
 
-		-- Must be padawan, knight, master or master_phase2 (training phase)
-		if status ~= "padawan" and status ~= "knight" and status ~= "master" and status ~= "master_phase2" then
+		-- Must be padawan, knight, master, master_novice or master_phase2 (training phase)
+		if status ~= "padawan" and status ~= "knight" and status ~= "master" and status ~= "master_novice" and status ~= "master_phase2" then
 			CreatureObject(pLifeform):sendSystemMessage("\\#FF4444 You have not yet awakened to the Force. The enclave denies you entry.")
 			CreatureObject(pLifeform):teleport(self.forceField.x, self.forceField.z, self.forceField.y, 0)
 		-- Only boot players who have EXPLICITLY chosen the dark side.
@@ -166,18 +166,18 @@ function Yavin4LightEnclaveScreenPlay:notifyEnteredEnclave(pArea, pLifeform)
 			CreatureObject(pLifeform):sendSystemMessage("\\#FF4444 The light side recoils from the darkness within you. Seek the Dark Jedi Enclave.")
 			CreatureObject(pLifeform):teleport(self.forceField.x, self.forceField.z, self.forceField.y, 0)
 		else
-			-- Determine rank label - Grand Master progression takes priority
+			-- Determine rank label - Pre-9 Jedi Master progression takes priority
 			local rank
 			local creature = CreatureObject(pLifeform)
-			if creature:hasSkill("jedi_grand_master_novice") then
-				rank = "Grand Master"
+			if creature:hasSkill("jedi_light_side_master_novice") or creature:hasSkill("jedi_grand_master_novice") then
+				rank = "Jedi Master"
 			else
-				rank = (status == "master" and "Master" or status == "knight" and "Knight" or "Padawan")
+				rank = ((status == "master" or status == "master_novice") and "Jedi Master" or status == "knight" and "Knight" or "Padawan")
 			end
 			if alignment == "" or alignment == nil then
-				CreatureObject(pLifeform):sendSystemMessage("\\#88CCFF The Force stirs within you, " .. rank .. ". Seek the Challenge Terminal to begin your trial.")
+				CreatureObject(pLifeform):sendSystemMessage("\\#88CCFF The Force stirs within you, " .. rank .. ". Seek the enclave Jedi Master trainer to begin your training.")
 			else
-				CreatureObject(pLifeform):sendSystemMessage("\\#88CCFF The Force welcomes you, " .. rank .. ".")
+				CreatureObject(pLifeform):sendSystemMessage("\\#88CCFF The Force welcomes you, " .. rank .. ". The Jedi Master trainer is in the enclave.")
 			end
 		end
 	end

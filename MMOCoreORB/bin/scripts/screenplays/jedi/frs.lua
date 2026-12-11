@@ -11,7 +11,7 @@ jedi_FRS = ScreenPlay:new {
 	screenplayName = jedi_FRS,
 }
 
-registerScreenPlay("jedi_FRS", true)
+-- FRS removed: screenplay is not registered.
 
 --This gets executed automatically when the screenplay is started
 function jedi_FRS:start()

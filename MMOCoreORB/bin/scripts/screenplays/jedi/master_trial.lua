@@ -3,13 +3,13 @@
     Location: MMOCoreORB/bin/scripts/screenplays/jedi/master_trial.lua
 
     Flow:
-      1. Player reaches 20 holocrons as a Knight with FRS rank 10 (light or dark)
+      1. Player reaches 20 holocrons as a Knight and masters the Rank II Jedi/Dark Jedi Knight tree
       2. SUI popup notifies them + in-game mail sent
       3. Player speaks to Gatekeeper NPC (radial menu "Seek the Final Trial")
       4. Epic gatekeeper dialogue delivered via system messages
       5. Revan Clone spawns 50m away and attacks
-      6. If player kills Revan → granted jedi_grand_master_novice or jedi_dark_lord_novice
-      7. Player trains boxes at enclave terminal (intermediate boxes only)
+      6. If player kills Revan → granted jedi_light_side_master_novice or jedi_dark_side_master_novice
+      7. Player trains boxes with the enclave Jedi trainer (intermediate boxes only)
       8. Once at final box, player speaks to Gatekeeper again
       9. Light faces Revan Reborn; Dark faces Luke Skywalker
       10. Defeating the path-specific champion grants the master box
@@ -17,9 +17,9 @@
       12. Phase 2 keeps its 5 minute despawn timer
       13. No retry cooldown; a failed trial can be restarted immediately
 
-    FRS rank check:
-      Light Jedi  = getFrsRank() >= 10 (Light council)
-      Dark Jedi   = getFrsRank() >= 10 (Dark council)
+    Pre-9 rank check:
+      Light Jedi  = jedi_light_side_journeyman_master
+      Dark Jedi   = jedi_dark_side_journeyman_master
 
     Storage namespace: "HolocronJedi" (shared with existing system)
 
@@ -39,7 +39,6 @@ registerScreenPlay("MasterTrial", false)
 -- ============================================================
 
 local MASTER_HOLOCRONS_NEEDED = 20
-local FRS_RANK_NEEDED         = 10
 local REVAN_DESPAWN_MS        = 300000   -- 5 minutes (phase 2 only)
 local TRIAL_MONITOR_MS        = 5000     -- liveness check for the phase 1 clone
 local TRIAL_ABANDON_RANGE     = 600      -- metres; leaving this far counts as abandoning
@@ -77,59 +76,45 @@ local function darkMsg(pCreature, msg)
     gatekeeperSpatialSay(pCreature, msg)
 end
 
--- Rank implied by the Force Rank boxes the player actually holds.
-local function rankFromSkills(pCreature)
-    local creature = CreatureObject(pCreature)
-    local prefixes = { "force_rank_light_", "force_rank_dark_" }
-    local boxes = {
-        { "master", 11 }, { "rank_10", 10 }, { "rank_09", 9 }, { "rank_08", 8 },
-        { "rank_07", 7 }, { "rank_06", 6 }, { "rank_05", 5 }, { "rank_04", 4 },
-        { "rank_03", 3 }, { "rank_02", 2 }, { "rank_01", 1 }, { "novice", 0 },
-    }
+local function getAlignment(pCreature)
+    local stored = rsd(pCreature, "jedi_alignment")
 
-    for i = 1, #boxes do
-        for p = 1, #prefixes do
-            if creature:hasSkill(prefixes[p] .. boxes[i][1]) then
-                return boxes[i][2]
-            end
-        end
+    if stored == "dark" or stored == "light" then
+        return stored
     end
 
-    return -1
-end
+    local creature = CreatureObject(pCreature)
 
-local function getFrsRank(pCreature, alignment)
-    local pGhost = CreatureObject(pCreature):getPlayerObject()
-    if pGhost == nil then return 0 end
+    if creature:hasSkill("jedi_dark_side_journeyman_novice") or creature:hasSkill("jedi_dark_side_journeyman_master")
+            or creature:hasSkill("jedi_dark_side_master_novice") or creature:hasSkill("jedi_dark_side_master_master") then
+        return "dark"
+    end
 
-    local stored = PlayerObject(pGhost):getFrsRank() or 0
-    local fromSkills = rankFromSkills(pCreature)
-
-    -- The stored FRS rank can lag behind the rank boxes a player holds (a seat
-    -- granted directly, or a box trained through a trainer). The boxes are the
-    -- truth; keep the stored rank in step so every other check agrees.
-    if fromSkills > stored then
-        PlayerObject(pGhost):setFrsRank(fromSkills)
-        return fromSkills
+    if creature:hasSkill("jedi_light_side_journeyman_novice") or creature:hasSkill("jedi_light_side_journeyman_master")
+            or creature:hasSkill("jedi_light_side_master_novice") or creature:hasSkill("jedi_light_side_master_master") then
+        return "light"
     end
 
     return stored
 end
 
-local function getAlignment(pCreature)
-    -- Check FRS council membership first (most reliable)
-    local pGhost = CreatureObject(pCreature):getPlayerObject()
-    if pGhost == nil then return rsd(pCreature, "jedi_alignment") end
+local function hasKnightMaster(pCreature, alignment)
+    local prefix = (alignment == "dark") and "jedi_dark_side_journeyman" or "jedi_light_side_journeyman"
+    return CreatureObject(pCreature):hasSkill(prefix .. "_master")
+end
 
-    -- getFrsCouncil() returns 1 for the light council and 2 for the dark one;
-    -- reading it twice (as this used to) reported every council member as dark.
-    local council = PlayerObject(pGhost):getFrsCouncil()
+local function hasMasterTree(pCreature, alignment)
+    local prefix = (alignment == "dark") and "jedi_dark_side_master" or "jedi_light_side_master"
+    local branches = { "saber", "healing", "force_power", "force_manipulation" }
+    local creature = CreatureObject(pCreature)
 
-    if council == 2 then return "dark" end
-    if council == 1 then return "light" end
+    for i = 1, #branches do
+        if not creature:hasSkill(prefix .. "_" .. branches[i] .. "_04") then
+            return false
+        end
+    end
 
-    -- Fall back to stored alignment
-    return rsd(pCreature, "jedi_alignment")
+    return true
 end
 
 local GEN6_SCHEMATICS = {
@@ -159,8 +144,8 @@ end
 function MasterTrial:grantRankLightsaberSchematics(pCreature)
 	if pCreature == nil then return end
 
-	local hasNovice = CreatureObject(pCreature):hasSkill("jedi_dark_lord_novice") or CreatureObject(pCreature):hasSkill("jedi_grand_master_novice")
-	local hasMaster = CreatureObject(pCreature):hasSkill("jedi_dark_lord_master") or CreatureObject(pCreature):hasSkill("jedi_grand_master_master")
+	local hasNovice = CreatureObject(pCreature):hasSkill("jedi_dark_side_master_novice") or CreatureObject(pCreature):hasSkill("jedi_light_side_master_novice")
+	local hasMaster = CreatureObject(pCreature):hasSkill("jedi_dark_side_master_master") or CreatureObject(pCreature):hasSkill("jedi_light_side_master_master")
 
 	if hasNovice and awardPermanentSchematics(pCreature, GEN6_SCHEMATICS) then
 		CreatureObject(pCreature):sendSystemMessage("You have learned the schematic for the Sixth Generation Lightsaber.")
@@ -190,8 +175,7 @@ function MasterTrial:checkQualification(pCreature)
     if rsd(pCreature, "master_trial_notified") == "1" then return end
 
     local alignment = getAlignment(pCreature)
-    local frsRank   = getFrsRank(pCreature, alignment)
-    if frsRank < FRS_RANK_NEEDED then return end
+    if not hasKnightMaster(pCreature, alignment) then return end
 
     wsd(pCreature, "master_trial_notified", "1")
     wsd(pCreature, "jedi_alignment", alignment)
@@ -208,21 +192,21 @@ function MasterTrial:sendQualificationNotice(pCreature, alignment)
     -- SUI Popup
     local sui = SuiMessageBox.new("MasterTrial", "onQualificationAck")
     if alignment == "dark" then
-        sui.setTitle("The Dark Council Calls")
+        sui.setTitle("The Dark Side Calls")
         sui.setPrompt(
             "The darkness within you has reached its fullest expression.\n\n" ..
-            "You have consumed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons and risen to Rank " .. FRS_RANK_NEEDED .. " of the Dark Council.\n\n" ..
-            "There is one final trial that separates a Knight from a Dark Lord.\n\n" ..
+            "You have consumed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons and mastered the Dark Jedi Knight discipline.\n\n" ..
+            "There is one final trial that separates a Knight from a Dark Jedi Master.\n\n" ..
             "Seek the Gatekeeper and speak the words: 'I am ready for the final trial.'\n\n" ..
             "Do not keep the darkness waiting."
         )
         sui.setOkButtonText("I will seek him out")
     else
-        sui.setTitle("The Jedi Council Speaks")
+        sui.setTitle("The Force Speaks")
         sui.setPrompt(
             "The Force within you has reached a profound depth.\n\n" ..
-            "You have absorbed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons and risen to Rank " .. FRS_RANK_NEEDED .. " of the Jedi Council.\n\n" ..
-            "There is one final trial that separates a Knight from a Grand Master.\n\n" ..
+            "You have absorbed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons and mastered the Jedi Knight discipline.\n\n" ..
+            "There is one final trial that separates a Knight from a Jedi Master.\n\n" ..
             "Seek the Gatekeeper and speak the words: 'I am ready for the final trial.'\n\n" ..
             "May the Force be with you, " .. firstName .. "."
         )
@@ -246,10 +230,10 @@ function MasterTrial:sendQualificationMail(pCreature, alignment)
     if alignment == "dark" then
         sendMail(
             "The Gatekeeper",
-            "Your Final Trial Awaits - Dark Lord",
+            "Your Final Trial Awaits - Dark Jedi Master",
             "Knight " .. firstName .. ",\n\n" ..
             "The dark side has watched your ascent with great interest.\n\n" ..
-            "You have consumed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons. You have clawed your way to Rank " .. FRS_RANK_NEEDED .. " of the Dark Council. " ..
+            "You have consumed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons. You have mastered the Dark Jedi Knight discipline. " ..
             "Lesser beings would have broken. You did not.\n\n" ..
             "But knowing darkness is not the same as commanding it.\n\n" ..
             "One final test remains. A being of terrible power - a remnant of an age that should have stayed buried - " ..
@@ -262,10 +246,10 @@ function MasterTrial:sendQualificationMail(pCreature, alignment)
     else
         sendMail(
             "The Gatekeeper",
-            "Your Final Trial Awaits - Grand Master",
+            "Your Final Trial Awaits - Jedi Master",
             "Knight " .. firstName .. ",\n\n" ..
             "The Force has been whispering your name for some time now.\n\n" ..
-            "You have absorbed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons. You have risen to Rank " .. FRS_RANK_NEEDED .. " of the Jedi Council. " ..
+            "You have absorbed " .. MASTER_HOLOCRONS_NEEDED .. " holocrons. You have mastered the Jedi Knight discipline. " ..
             "The dedication you have shown is rare. The galaxy has noticed.\n\n" ..
             "But wisdom and power are not the same thing.\n\n" ..
             "One final test remains. A being of immense power - a shadow of what the Force can produce when left unchecked - " ..
@@ -290,7 +274,6 @@ function MasterTrial:onSeekFinalTrial(pCreature, pNPC)
     local status     = rsd(pCreature, "jedi_status")
     local alignment  = getAlignment(pCreature)
     local masterUsed = tonumber(rsd(pCreature, "master_holocrons_used")) or 0
-    local frsRank    = getFrsRank(pCreature, alignment)
 
     -- Gate checks
     if status ~= "knight" then
@@ -298,7 +281,7 @@ function MasterTrial:onSeekFinalTrial(pCreature, pNPC)
         return
     end
 
-    if not holocron_progression_timer_ready(pCreature, "knight_unlocked_at", "The Grand Master or Dark Lord trials") then
+    if not holocron_progression_timer_ready(pCreature, "knight_unlocked_at", "The Jedi Master or Dark Jedi Master trials") then
         return
     end
 
@@ -314,14 +297,13 @@ function MasterTrial:onSeekFinalTrial(pCreature, pNPC)
         return
     end
 
-    if frsRank < FRS_RANK_NEEDED then
-        local remaining = FRS_RANK_NEEDED - frsRank
+    if not hasKnightMaster(pCreature, alignment) then
         if alignment == "dark" then
-            darkMsg(pCreature, "The Dark Council does not recognise you at this rank.")
-            darkMsg(pCreature, "You are Rank " .. frsRank .. " of " .. FRS_RANK_NEEDED .. " required. Earn " .. remaining .. " more ranks.")
+            darkMsg(pCreature, "You have not yet mastered the Dark Jedi Knight discipline.")
+            darkMsg(pCreature, "Train the Rank II Dark Jedi Knight tree to its master box, then return.")
         else
-            gkSay(pCreature, "The Jedi Council has not yet recognised your full standing.")
-            gkSay(pCreature, "You are Rank " .. frsRank .. " of " .. FRS_RANK_NEEDED .. " required. Earn " .. remaining .. " more ranks.")
+            gkSay(pCreature, "You have not yet mastered the Jedi Knight discipline.")
+            gkSay(pCreature, "Train the Rank II Jedi Knight tree to its master box, then return.")
         end
         return
     end
@@ -411,7 +393,7 @@ end
 
 function MasterTrial:gatekeeperDialogueLight9(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "A Grand Master must be both.")
+    gkSay(pCreature, "A Jedi Master must be both.")
     createEvent(2500, "MasterTrial", "gatekeeperDialogueLight10", pCreature, "")
 end
 
@@ -435,7 +417,7 @@ end
 
 function MasterTrial:gatekeeperDialogueLight13(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "Defeat him... and the rank of Grand Master is yours.")
+    gkSay(pCreature, "Defeat him... and the rank of Jedi Master is yours.")
     createEvent(3000, "MasterTrial", "gatekeeperDialogueLight14", pCreature, "")
 end
 
@@ -480,7 +462,7 @@ end
 
 function MasterTrial:gatekeeperDialogueDark6(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "You have clawed your way through the ranks of the Dark Council, leaving the weak behind.")
+    darkMsg(pCreature, "You have mastered the Dark Jedi Knight discipline, leaving the weak behind.")
     createEvent(3500, "MasterTrial", "gatekeeperDialogueDark7", pCreature, "")
 end
 
@@ -492,7 +474,7 @@ end
 
 function MasterTrial:gatekeeperDialogueDark8(pCreature, params)
     if pCreature == nil then return end
-    forceMsg(pCreature, "A Dark Lord is not appointed. A Dark Lord is proven.")
+    forceMsg(pCreature, "A Dark Jedi Master is not appointed. A Dark Jedi Master is proven.")
     createEvent(4000, "MasterTrial", "gatekeeperDialogueDark9", pCreature, "")
 end
 
@@ -516,7 +498,7 @@ end
 
 function MasterTrial:gatekeeperDialogueDark12(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "Destroy him... and the title of Dark Lord is yours to seize.")
+    darkMsg(pCreature, "Destroy him... and the title of Dark Jedi Master is yours to seize.")
     createEvent(3000, "MasterTrial", "gatekeeperDialogueDark13", pCreature, "")
 end
 
@@ -846,11 +828,15 @@ function MasterTrial:doGrantNoviceMaster(pCreature, alignment)
     wsd(pCreature, "holocron_studies_total", "")
 
     if alignment == "dark" then
-        awardSkill(pCreature, "jedi_dark_lord_novice", true)
-        CreatureObject(pCreature):sendSystemMessage("\\#FF4444 The dark side acknowledges your power. You are Dark Lord Novice. Train the enclave boxes. Return to me when you are ready for the final confrontation.")
+        awardSkill(pCreature, "jedi_dark_side_master", true)
+        awardSkill(pCreature, "jedi_dark_side_master_novice", true)
+        awardSkill(pCreature, "force_title_jedi_rank_03", true)
+        CreatureObject(pCreature):sendSystemMessage("\\#FF4444 The dark side acknowledges your power. You are Dark Jedi Master Novice. Train the enclave boxes. Return to me when you are ready for the final confrontation.")
     else
-        awardSkill(pCreature, "jedi_grand_master_novice", true)
-        CreatureObject(pCreature):sendSystemMessage("\\#AADDFF The Force acknowledges your dedication. You are Grand Master Novice. Train the enclave boxes. Return to me when you are ready for the final confrontation.")
+        awardSkill(pCreature, "jedi_light_side_master", true)
+        awardSkill(pCreature, "jedi_light_side_master_novice", true)
+        awardSkill(pCreature, "force_title_jedi_rank_03", true)
+        CreatureObject(pCreature):sendSystemMessage("\\#AADDFF The Force acknowledges your dedication. You are Jedi Master Novice. Train the enclave boxes. Return to me when you are ready for the final confrontation.")
     end
 
 	self:grantRankLightsaberSchematics(pCreature)
@@ -866,13 +852,13 @@ function MasterTrial:sendPhaseOneCompleteMail(pCreature, alignment)
     if alignment == "dark" then
         sendMail(
             "The Gatekeeper",
-            "The First Trial is Complete - Dark Lord Novice",
+            "The First Trial is Complete - Dark Jedi Master Novice",
             firstName .. ",\n\n" ..
             "You destroyed the clone. The dark side has taken note.\n\n" ..
-            "You now hold the rank of Dark Lord Novice. But a novice is still a beginning.\n\n" ..
-            "You must complete a final seven-day training period before you may undertake the trial for the Dark Jedi Lord Master box.\n\n" ..
+            "You now hold the rank of Dark Jedi Master Novice. But a novice is still a beginning.\n\n" ..
+            "You must complete a final seven-day training period before you may undertake the trial for the Dark Jedi Master box.\n\n" ..
             "Seek the Dark Enclave on Yavin 4 at coordinates: 5079, 306.\n" ..
-            "The terminal within will allow you to train the intermediate Dark Lord disciplines.\n\n" ..
+            "The Jedi trainer within the enclave will teach you the intermediate Dark Jedi Master disciplines.\n\n" ..
             "Train every box. Leave nothing unlearned. When you stand at the threshold of the final rank...\n\n" ..
             "Return to me. Luke Skywalker will be waiting. Extinguish the light's champion to claim your final title.\n\n" ..
             "Prepare accordingly.\n\n" ..
@@ -882,13 +868,13 @@ function MasterTrial:sendPhaseOneCompleteMail(pCreature, alignment)
     else
         sendMail(
             "The Gatekeeper",
-            "The First Trial is Complete - Grand Master Novice",
+            "The First Trial is Complete - Jedi Master Novice",
             firstName .. ",\n\n" ..
             "You stood before the clone and did not fall. The Force is pleased.\n\n" ..
-            "You now hold the rank of Grand Master Novice. The path continues.\n\n" ..
-            "You must complete a final seven-day training period before you may undertake the trial for the Grand Jedi Master box.\n\n" ..
+            "You now hold the rank of Jedi Master Novice. The path continues.\n\n" ..
+            "You must complete a final seven-day training period before you may undertake the trial for the Jedi Master box.\n\n" ..
             "Seek the Jedi Enclave on Yavin 4 at coordinates: -5575, 4910.\n" ..
-            "The terminal within will allow you to train the intermediate Grand Master disciplines.\n\n" ..
+            "The Jedi trainer within the enclave will teach you the intermediate Jedi Master disciplines.\n\n" ..
             "Train every box. Leave no teaching unstudied. When you stand at the threshold of the final rank...\n\n" ..
             "Return to me. Revan Reborn will be waiting. He will be far stronger than the clone you faced today.\n\n" ..
             "May the Force prepare you for what is coming.\n\n" ..
@@ -915,20 +901,18 @@ function MasterTrial:onSeekFinalConfrontation(pCreature, pNPC)
         return
     end
 
-    if not holocron_progression_timer_ready(pCreature, "master_novice_unlocked_at", "The final Grand Master or Dark Lord trial") then
+    if not holocron_progression_timer_ready(pCreature, "master_novice_unlocked_at", "The final Jedi Master or Dark Jedi Master trial") then
         return
     end
 
-    -- Check player has trained to the final intermediate box
-    -- Light: jedi_grand_master_10 | Dark: jedi_dark_lord_10
-    local finalBoxSkill = (alignment == "dark") and "jedi_dark_lord_10" or "jedi_grand_master_10"
-    if not CreatureObject(pCreature):hasSkill(finalBoxSkill) then
+    -- Check player has trained all four final Pre-9 master branches.
+    if not hasMasterTree(pCreature, alignment) then
         if alignment == "dark" then
-            darkMsg(pCreature, "You have not yet mastered the Dark Lord disciplines.")
-            darkMsg(pCreature, "Return to the Dark Enclave and train every box. Then come back.")
+            darkMsg(pCreature, "You have not yet mastered the Dark Jedi Master disciplines.")
+            darkMsg(pCreature, "Return to the Dark Enclave and train all four branches. Then come back.")
         else
-            gkSay(pCreature, "You have not yet mastered the Grand Master disciplines.")
-            gkSay(pCreature, "Return to the enclave and train every box. Then come back.")
+            gkSay(pCreature, "You have not yet mastered the Jedi Master disciplines.")
+            gkSay(pCreature, "Return to the enclave and train all four branches. Then come back.")
         end
         return
     end
@@ -953,7 +937,7 @@ end
 
 function MasterTrial:finalDialogueLight2(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "Every discipline studied. Every teaching absorbed. Every step of the Grand Master path walked.")
+    gkSay(pCreature, "Every discipline studied. Every teaching absorbed. Every step of the Jedi Master path walked.")
     createEvent(4000, "MasterTrial", "finalDialogueLight3", pCreature, "")
 end
 
@@ -995,7 +979,7 @@ end
 
 function MasterTrial:finalDialogueLight9(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "The galaxy will have a new Grand Master.")
+    gkSay(pCreature, "The galaxy will have a new Jedi Master.")
     createEvent(3000, "MasterTrial", "finalDialogueLight10", pCreature, "")
 end
 
@@ -1009,7 +993,7 @@ end
 
 function MasterTrial:finalDialogueDark2(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "You have trained every discipline. Claimed every power the Dark Lord path has to offer.")
+    darkMsg(pCreature, "You have trained every discipline. Claimed every power the Dark Jedi Master path has to offer.")
     createEvent(4000, "MasterTrial", "finalDialogueDark3", pCreature, "")
 end
 
@@ -1051,7 +1035,7 @@ end
 
 function MasterTrial:finalDialogueDark9(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "The title of Dark Lord is yours. And no one will dare dispute it.")
+    darkMsg(pCreature, "The title of Dark Jedi Master is yours. And no one will dare dispute it.")
     createEvent(3000, "MasterTrial", "finalDialogueDark10", pCreature, "")
 end
 
@@ -1185,7 +1169,7 @@ end
 
 function MasterTrial:finalSuccessLight8(pCreature, params)
     if pCreature == nil then return end
-    gkSay(pCreature, "Grand Master.")
+    gkSay(pCreature, "Jedi Master.")
     createEvent(4000, "MasterTrial", "doGrantMasterBox", pCreature, "light")
 end
 
@@ -1235,7 +1219,7 @@ end
 
 function MasterTrial:finalSuccessDark8(pCreature, params)
     if pCreature == nil then return end
-    darkMsg(pCreature, "Dark Lord.")
+    darkMsg(pCreature, "Dark Jedi Master.")
     createEvent(4000, "MasterTrial", "doGrantMasterBox", pCreature, "dark")
 end
 
@@ -1247,11 +1231,13 @@ function MasterTrial:doGrantMasterBox(pCreature, alignment)
     if pCreature == nil then return end
 
     if alignment == "dark" then
-        awardSkill(pCreature, "jedi_dark_lord_master", true)
-        CreatureObject(pCreature):sendSystemMessage("\\#FF4444 You are Dark Lord Master. The galaxy will know your name.")
+        awardSkill(pCreature, "jedi_dark_side_master_master", true)
+        awardSkill(pCreature, "force_title_jedi_master", true)
+        CreatureObject(pCreature):sendSystemMessage("\\#FF4444 You are a Dark Jedi Master. The galaxy will know your name.")
     else
-        awardSkill(pCreature, "jedi_grand_master_master", true)
-        CreatureObject(pCreature):sendSystemMessage("\\#AADDFF You are Grand Master. The Force is with you. It has always been with you.")
+        awardSkill(pCreature, "jedi_light_side_master_master", true)
+        awardSkill(pCreature, "force_title_jedi_master", true)
+        CreatureObject(pCreature):sendSystemMessage("\\#AADDFF You are a Jedi Master. The Force is with you. It has always been with you.")
     end
 
 	self:grantRankLightsaberSchematics(pCreature)
@@ -1267,11 +1253,11 @@ function MasterTrial:sendMasterCompleteMail(pCreature, alignment)
     if alignment == "dark" then
         sendMail(
             "The Gatekeeper",
-            "Dark Lord Master - The Path is Complete",
+            "Dark Jedi Master - The Path is Complete",
             firstName .. ",\n\n" ..
             "It is done.\n\n" ..
             "You defeated Luke Skywalker. You have claimed what no one could take from you.\n\n" ..
-            "The title of Dark Lord Master belongs to you. Not because it was given. Because you seized it.\n\n" ..
+            "The title of Dark Jedi Master belongs to you. Not because it was given. Because you seized it.\n\n" ..
             "There are no more trials. No more gates. No more tests.\n\n" ..
             "The galaxy is yours to dominate.\n\n" ..
             "- The Gatekeeper",
@@ -1280,11 +1266,11 @@ function MasterTrial:sendMasterCompleteMail(pCreature, alignment)
     else
         sendMail(
             "The Gatekeeper",
-            "Grand Master - The Path is Complete",
+            "Jedi Master - The Path is Complete",
             firstName .. ",\n\n" ..
             "It is done.\n\n" ..
             "You stood before Revan Reborn and did not fall. The Force has spoken.\n\n" ..
-            "The title of Grand Master belongs to you. Carry it with wisdom.\n\n" ..
+            "The title of Jedi Master belongs to you. Carry it with wisdom.\n\n" ..
             "There are no more trials. No more gates. No more tests.\n\n" ..
             "The galaxy needs what you have become.\n\n" ..
             "May the Force be with you. Always.\n\n" ..

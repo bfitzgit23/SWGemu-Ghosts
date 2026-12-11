@@ -22,6 +22,269 @@ JediTrials = ScreenPlay:new {
 	COUNCIL_DARK = 2,
 }
 
+-- ============================================================
+-- Pre-9 conversion
+-- ============================================================
+local PRE9_FLAG_NAMESPACE = "JediPre9"
+local PRE9_FLAG_KEY = "converted"
+local PRE9_BRANCHES = { "saber", "healing", "force_power", "force_manipulation" }
+
+-- Every custom/above-rank tree that has to go. Format: {prefix, {branches}}.
+local PRE9_REVOKE_TREES = {
+	{ "jedi_grand_master", { "lightsaber", "force_powers", "defence", "guardian" } },
+	{ "jedi_dark_lord", { "lightsaber", "force_powers", "defence", "tyrant" } },
+	{ "jedi_light_side_journeyman", PRE9_BRANCHES },
+	{ "jedi_light_side_master", PRE9_BRANCHES },
+	{ "jedi_dark_side_journeyman", PRE9_BRANCHES },
+	{ "jedi_dark_side_master", PRE9_BRANCHES },
+	{ "force_discipline_light_saber", { "one_hand", "two_hand", "polearm", "technique" } },
+	{ "force_discipline_powers", { "lightning", "mental", "debuff", "push" } },
+	{ "force_discipline_healing", { "damage", "wound", "other", "states" } },
+	{ "force_discipline_enhancements", { "movement", "protection", "resistance", "synergy" } },
+	{ "force_discipline_defender", { "melee_defense", "ranged_defense", "force_defense", "preternatural_defense" } },
+	{ "combat_jedi_elder_rank", { "dark" } },
+	{ "combat_jedi_elder", { "lightning", "mental", "debuff", "push" } },
+	{ "combat_jedi", { "light", "dark" } },
+}
+local PRE9_REVOKE_LINEAR = { "force_rank_light", "force_rank_dark", "force_rank_gray" }
+local PRE9_REVOKE_ROOTS = { "force_discipline", "force_rank" }
+local PRE9_REVOKE_TITLES = { "force_title_jedi_master", "force_title_jedi_rank_04", "force_title_jedi_rank_03" }
+
+local function pre9HasSkill(pPlayer, skillName)
+	return CreatureObject(pPlayer):hasSkill(skillName)
+end
+
+local function pre9Surrender(pPlayer, skillName)
+	if (skillName == nil or skillName == "") then
+		return
+	end
+
+	if (pre9HasSkill(pPlayer, skillName)) then
+		CreatureObject(pPlayer):surrenderSkill(skillName)
+	end
+end
+
+local function pre9SurrenderTree(pPlayer, prefix, branches)
+	pre9Surrender(pPlayer, prefix .. "_master")
+
+	for i = 4, 1, -1 do
+		for b = 1, #branches, 1 do
+			pre9Surrender(pPlayer, prefix .. "_" .. branches[b] .. string.format("_%02d", i))
+		end
+	end
+
+	pre9Surrender(pPlayer, prefix .. "_novice")
+	pre9Surrender(pPlayer, prefix)
+end
+
+local function pre9SurrenderLinear(pPlayer, prefix)
+	pre9Surrender(pPlayer, prefix .. "_master")
+
+	for i = 10, 1, -1 do
+		pre9Surrender(pPlayer, prefix .. "_rank_" .. string.format("%02d", i))
+	end
+
+	pre9Surrender(pPlayer, prefix .. "_novice")
+	pre9Surrender(pPlayer, prefix)
+end
+
+local function pre9HasTree(pPlayer, prefix)
+	return pre9HasSkill(pPlayer, prefix) or pre9HasSkill(pPlayer, prefix .. "_novice") or pre9HasSkill(pPlayer, prefix .. "_master")
+end
+
+local function pre9HasOldJediSkills(pPlayer)
+	for i = 1, #PRE9_REVOKE_TITLES, 1 do
+		if (pre9HasSkill(pPlayer, PRE9_REVOKE_TITLES[i])) then
+			return true
+		end
+	end
+
+	for i = 1, #PRE9_REVOKE_TREES, 1 do
+		if (pre9HasTree(pPlayer, PRE9_REVOKE_TREES[i][1])) then
+			return true
+		end
+	end
+
+	for i = 1, #PRE9_REVOKE_LINEAR, 1 do
+		if (pre9HasTree(pPlayer, PRE9_REVOKE_LINEAR[i])) then
+			return true
+		end
+	end
+
+	for i = 1, #PRE9_REVOKE_ROOTS, 1 do
+		if (pre9HasSkill(pPlayer, PRE9_REVOKE_ROOTS[i])) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function pre9Side(pPlayer)
+	local council = tonumber(readScreenPlayData(pPlayer, "JediTrials", "JediCouncil"))
+
+	if (council == 2) then
+		return "dark"
+	elseif (council == 1) then
+		return "light"
+	end
+
+	local alignment = readScreenPlayData(pPlayer, "HolocronJedi", "jedi_alignment")
+
+	if (alignment == "dark" or alignment == "light") then
+		return alignment
+	end
+
+	if (pre9HasTree(pPlayer, "jedi_dark_lord") or pre9HasTree(pPlayer, "jedi_dark_side_journeyman")
+			or pre9HasTree(pPlayer, "jedi_dark_side_master") or pre9HasTree(pPlayer, "force_rank_dark")
+			or pre9HasSkill(pPlayer, "combat_jedi_dark_01") or pre9HasSkill(pPlayer, "combat_jedi_elder_rank_dark_01")) then
+		return "dark"
+	end
+
+	return "light"
+end
+
+local function pre9Grant(pPlayer, skillName)
+	if (not pre9HasSkill(pPlayer, skillName)) then
+		awardSkill(pPlayer, skillName, true)
+	end
+end
+
+local function pre9GrantPadawanTree(pPlayer)
+	pre9Grant(pPlayer, "jedi_padawan")
+	pre9Grant(pPlayer, "jedi_padawan_novice")
+
+	for i = 1, 4, 1 do
+		for b = 1, #PRE9_BRANCHES, 1 do
+			pre9Grant(pPlayer, "jedi_padawan_" .. PRE9_BRANCHES[b] .. string.format("_%02d", i))
+		end
+	end
+
+	pre9Grant(pPlayer, "jedi_padawan_master")
+end
+
+local function pre9GrantPadawanTitles(pPlayer)
+	pre9Grant(pPlayer, "force_title_jedi_rank_01")
+	pre9Grant(pPlayer, "force_title_jedi_rank_02")
+end
+
+local function pre9SetSide(pPlayer, side)
+	local council = (side == "dark") and 2 or 1
+
+	writeScreenPlayData(pPlayer, "JediTrials", "JediCouncil", tostring(council))
+	writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_alignment", side)
+	writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_alignment_locked", "1")
+end
+
+local function pre9SetPadawanState(pPlayer)
+	local pGhost = CreatureObject(pPlayer):getPlayerObject()
+
+	if (pGhost ~= nil) then
+		PlayerObject(pGhost):setJediState(2)
+	end
+
+	writeScreenPlayData(pPlayer, "PadawanTrials", "completedTrials", 1)
+end
+
+function JediTrials:convertToPre9(pPlayer)
+	if (pPlayer == nil) then
+		return false
+	end
+
+	if (readScreenPlayData(pPlayer, PRE9_FLAG_NAMESPACE, PRE9_FLAG_KEY) == "1") then
+		return false
+	end
+
+	local creature = CreatureObject(pPlayer)
+	local side = pre9Side(pPlayer)
+	local hasOld = pre9HasOldJediSkills(pPlayer)
+	local hasPadawan = creature:hasSkill("force_title_jedi_rank_02")
+		or creature:hasSkill("jedi_padawan_novice")
+		or creature:hasSkill("jedi_light_side_journeyman_novice")
+		or creature:hasSkill("jedi_dark_side_journeyman_novice")
+
+	if (not hasOld and not hasPadawan) then
+		return false
+	end
+
+	if (hasOld) then
+		writeScreenPlayData(pPlayer, "Pre9Conversion", "allow", "1")
+
+		-- Two passes: a parent box can only be surrendered after the boxes
+		-- that depend on it have gone.
+		for pass = 1, 2, 1 do
+			for i = 1, #PRE9_REVOKE_TREES, 1 do
+				pre9SurrenderTree(pPlayer, PRE9_REVOKE_TREES[i][1], PRE9_REVOKE_TREES[i][2])
+			end
+
+			for i = 1, #PRE9_REVOKE_LINEAR, 1 do
+				pre9SurrenderLinear(pPlayer, PRE9_REVOKE_LINEAR[i])
+			end
+
+			for i = 1, #PRE9_REVOKE_ROOTS, 1 do
+				pre9Surrender(pPlayer, PRE9_REVOKE_ROOTS[i])
+			end
+
+			for i = 1, #PRE9_REVOKE_TITLES, 1 do
+				pre9Surrender(pPlayer, PRE9_REVOKE_TITLES[i])
+			end
+		end
+
+		writeScreenPlayData(pPlayer, "Pre9Conversion", "allow", "0")
+
+		local pGhost = CreatureObject(pPlayer):getPlayerObject()
+
+		if (pGhost ~= nil) then
+			PlayerObject(pGhost):setFrsCouncil(0)
+			PlayerObject(pGhost):setFrsRank(0)
+		end
+
+		pre9GrantPadawanTree(pPlayer)
+
+		if (side == "dark") then
+			pre9Grant(pPlayer, "jedi_dark_side_journeyman_novice")
+		else
+			pre9Grant(pPlayer, "jedi_light_side_journeyman_novice")
+		end
+
+		pre9GrantPadawanTitles(pPlayer)
+		pre9SetPadawanState(pPlayer)
+		pre9SetSide(pPlayer, side)
+
+		writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_status", "knight")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_holocrons_used", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_trial_notified", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_trial_active", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_trial_phase", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_trial_phase1_done", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_revan_id", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "master_novice_unlocked_at", "0")
+		writeScreenPlayData(pPlayer, "HolocronJedi", "holocron_studies_total", "")
+		writeScreenPlayData(pPlayer, "KnightTrials", "startedTrials", 0)
+		writeScreenPlayData(pPlayer, "KnightTrials", "completedTrials", 1)
+
+		CreatureObject(pPlayer):sendSystemMessage("\\#AADDFF[Jedi] \\#FFFFFFYour Jedi training has been converted to the Pre-9 path. You begin again at Jedi Padawan (Rank 02) with the Jedi Knight tree unlocked.")
+	else
+		-- Current Padawan or already-native Pre-9 character: fill in the
+		-- Padawan tree and titles without touching any Knight/Master progress.
+		pre9GrantPadawanTree(pPlayer)
+		pre9GrantPadawanTitles(pPlayer)
+		pre9SetPadawanState(pPlayer)
+		pre9SetSide(pPlayer, side)
+
+		if (creature:hasSkill("jedi_light_side_journeyman_novice") or creature:hasSkill("jedi_dark_side_journeyman_novice")) then
+			writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_status", "knight")
+		elseif (readScreenPlayData(pPlayer, "HolocronJedi", "jedi_status") == "") then
+			writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_status", "padawan")
+		end
+
+		CreatureObject(pPlayer):sendSystemMessage("\\#AADDFF[Jedi] \\#FFFFFFYour Jedi training has been updated to the Pre-9 path. You remain at Jedi Padawan (Rank 02).")
+	end
+
+	writeScreenPlayData(pPlayer, PRE9_FLAG_NAMESPACE, PRE9_FLAG_KEY, 1)
+	return true
+end
+
 function JediTrials:isEligibleForPadawanTrials(pPlayer)
 	if (pPlayer == nil or not self.padawanTrialsEnabled) then
 		return false
@@ -117,6 +380,7 @@ function JediTrials:isOnKnightTrials(pPlayer)
 end
 
 function JediTrials:onPlayerLoggedIn(pPlayer)
+	self:convertToPre9(pPlayer)
 	self:grantLegacyKnightTrialsAccess(pPlayer)
 
 	if (CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and tonumber(readScreenPlayData(pPlayer, "PadawanTrials", "completedTrials")) ~= 1) then
@@ -149,6 +413,16 @@ function JediTrials:onPlayerLoggedIn(pPlayer)
 	-- DJL/GJM boxes before the generation schematics were installed.
 	if MasterTrial ~= nil then
 		MasterTrial:grantRankLightsaberSchematics(pPlayer)
+	end
+
+	-- Re-apply the current state so the login character-list jedi flag is
+	-- written for characters that became Jedi before the flag existed.
+	local pGhost = CreatureObject(pPlayer):getPlayerObject()
+	if (pGhost ~= nil) then
+		local jediState = PlayerObject(pGhost):getJediState()
+		if (jediState >= 1) then
+			PlayerObject(pGhost):setJediState(jediState)
+		end
 	end
 end
 
@@ -212,6 +486,26 @@ function JediTrials:unlockJediPadawan(pPlayer, dontSendSui, bypassRequirements, 
 		"force_title_jedi_rank_02",
 		bypassRequirements == true
 	)
+
+	-- Pre-9 Padawan entry box. The rest of the 4x4 Padawan tree is trained
+	-- normally from the Jedi trainer.
+	if (not CreatureObject(pPlayer):hasSkill("jedi_padawan")) then
+		awardSkill(pPlayer, "jedi_padawan", true)
+	end
+	if (not CreatureObject(pPlayer):hasSkill("jedi_padawan_novice")) then
+		awardSkill(pPlayer, "jedi_padawan_novice", true)
+	end
+
+	-- Give the new Padawan the first saber box so the saber chain is usable
+	-- immediately; the remaining saber boxes are trained from the Jedi trainer.
+	if (not CreatureObject(pPlayer):hasSkill("jedi_padawan_saber_01")) then
+		awardSkill(pPlayer, "jedi_padawan_saber_01", true)
+	end
+
+	-- Mark newly-unlocked characters as native Pre-9 so the login migration
+	-- never resets their later Knight/Master progress.
+	writeScreenPlayData(pPlayer, "JediPre9", "converted", 1)
+
 	writeScreenPlayData(pPlayer, "PadawanTrials", "completedTrials", 1)
 
 	CreatureObject(pPlayer):playEffect("clienteffect/trap_electric_01.cef", "")
@@ -244,7 +538,7 @@ function JediTrials:unlockJediKnight(pPlayer, silent)
 		return
 	end
 
-	local knightRobe, unlockMusic, unlockString, enclaveLoc, enclaveName, jediState, setFactionVal, skillForceRank
+	local knightRobe, unlockMusic, unlockString, enclaveLoc, enclaveName, jediState
 	local councilType = self:getJediCouncil(pPlayer)
 
 	if (councilType == self.COUNCIL_LIGHT) then
@@ -254,7 +548,6 @@ function JediTrials:unlockJediKnight(pPlayer, silent)
 		enclaveLoc = { -5575, 4905, "yavin4" }
 		enclaveName = "Light Jedi Enclave"
 		jediState = 4
-		setFactionVal = FACTIONREBEL
 	elseif (councilType == self.COUNCIL_DARK) then
 		knightRobe = "object/tangible/wearables/robe/robe_jedi_dark_s01.iff"
 		unlockMusic = "sound/music_become_dark_jedi.snd"
@@ -262,23 +555,40 @@ function JediTrials:unlockJediKnight(pPlayer, silent)
 		enclaveLoc = { 5079, 305, "yavin4" }
 		enclaveName = "Dark Jedi Enclave"
 		jediState = 8
-		setFactionVal = FACTIONIMPERIAL
 	else
 		printLuaError("Invalid council type in JediTrials:unlockJediKnight")
 		return
 	end
 
-	awardSkill(pPlayer, "force_title_jedi_rank_03")
+	self:setJediCouncil(pPlayer, councilType)
+	writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_alignment", (councilType == self.COUNCIL_DARK) and "dark" or "light")
+	writeScreenPlayData(pPlayer, "HolocronJedi", "jedi_alignment_locked", "1")
+
+	if (not CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_03")) then
+		awardSkill(pPlayer, "force_title_jedi_rank_03")
+	end
+
+	-- Pre-9 Rank II entry tree. The old custom/FRS layer is gone, so the
+	-- Knight's next tree is the stock light/dark journeyman tree.
+	local sideRoot = "jedi_light_side_journeyman"
+	local sideNovice = "jedi_light_side_journeyman_novice"
+	if (councilType == self.COUNCIL_DARK) then
+		sideRoot = "jedi_dark_side_journeyman"
+		sideNovice = "jedi_dark_side_journeyman_novice"
+	end
+	if (not CreatureObject(pPlayer):hasSkill(sideRoot)) then
+		awardSkill(pPlayer, sideRoot, true)
+	end
+	if (not CreatureObject(pPlayer):hasSkill(sideNovice)) then
+		awardSkill(pPlayer, sideNovice, true)
+	end
+
 	writeScreenPlayData(pPlayer, "KnightTrials", "completedTrials", 1)
 	CreatureObject(pPlayer):playMusicMessage(unlockMusic)
 	playClientEffectLoc(pPlayer, "clienteffect/trap_electric_01.cef", CreatureObject(pPlayer):getZoneName(), CreatureObject(pPlayer):getPositionX(), CreatureObject(pPlayer):getPositionZ(), CreatureObject(pPlayer):getPositionY(), CreatureObject(pPlayer):getParentID())
 
 	PlayerObject(pGhost):addWaypoint(enclaveLoc[3], enclaveName, "", enclaveLoc[1], 0, enclaveLoc[2], WAYPOINT_YELLOW, true, true, 0)
 	PlayerObject(pGhost):setJediState(jediState)
-	PlayerObject(pGhost):setFrsCouncil(councilType)
-	PlayerObject(pGhost):setFrsRank(0)
-	CreatureObject(pPlayer):setFactionStatus(2) -- Overt
-	CreatureObject(pPlayer):setFaction(setFactionVal)
 
 	if not silent then
 	local sui = SuiMessageBox.new("JediTrials", "emptyCallback") -- No callback

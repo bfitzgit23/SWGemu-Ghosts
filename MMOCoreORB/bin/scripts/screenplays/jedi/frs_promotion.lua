@@ -29,7 +29,7 @@ FrsPromotion = ScreenPlay:new {
     screenPlayName = "FrsPromotion",
 }
 
-registerScreenPlay("FrsPromotion", false)
+-- FRS removed: screenplay is not registered.
 
 -- ============================================================
 -- RANK DATA

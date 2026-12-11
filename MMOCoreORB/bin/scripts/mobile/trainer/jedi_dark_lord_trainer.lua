@@ -1,6 +1,6 @@
 jedi_dark_lord_trainer = Creature:new {
 	objectName = "@mob/creature_names:trainer_jedi_dark_lord",
-	customName = "Dark Jedi Lord Trainer",
+	customName = "Dark Jedi Master Trainer",
 	randomNameType = NAME_GENERIC,
 	randomNameTag = false,
 	planetMapCategory = "trainer_jedi",
@@ -33,7 +33,7 @@ jedi_dark_lord_trainer = Creature:new {
 	lootGroups = {},
 	weapons = {},
 	conversationTemplate = "darkJediLordTrainerConvoTemplate",
-	trainerType = "trainer_jedi_dark_lord",
+	trainerType = "trainer_jedi",
 	attacks = {}
 }
 

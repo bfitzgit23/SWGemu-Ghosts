@@ -1,4 +1,4 @@
-frsEnabled = 1
+frsEnabled = 0
 
 -- Object ID of Enclave buildings
 lightEnclaveID = 8525417
@@ -133,7 +133,7 @@ frsExperienceValues = {
 }
 
 -- Ghosts: FRS XP from PvE (mob kills). 1 = enabled. Per-rank award table (rank 0-11).
-frsPveXPEnabled = 1
+frsPveXPEnabled = 0
 
 frsPveXPValues = {
 	{ "rank0", 75 },

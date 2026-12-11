@@ -119,13 +119,8 @@ end
 -- Returning true for all FS and title skills removes the vanilla Village/badge requirement
 -- so that awardSkill() works for any player who has earned unlock through our system.
 function VillageJediManager:canLearnSkill(pPlayer, skillName)
-	-- Force discipline skills still require the Knight prereq
-	if skillName == "force_title_jedi_rank_03" and not CreatureObject(pPlayer):villageKnightPrereqsMet("") then
-		return false
-	end
-
-	-- All FS skills and Jedi title skills are freely learnable.
-	-- Holocron count and trial completion is enforced upstream in HolocronJedi screenplay.
+	-- Ghosts: all Pre-9 Jedi and Force Sensitive skills train without the
+	-- vanilla Village eligibility checks. The custom unlock gates entry.
 	return true
 end
 
@@ -134,15 +129,16 @@ function VillageJediManager:canSurrenderSkill(pPlayer, skillName)
 	if (readScreenPlayData(pPlayer, "ResetKnightTrials", "allow") == "1") then
 		return true
 	end
+
+	-- One-shot Pre-9 login migration bypass.
+	if (readScreenPlayData(pPlayer, "Pre9Conversion", "allow") == "1") then
+		return true
+	end
 	if skillName == "force_title_jedi_novice" and CreatureObject(pPlayer):getForceSensitiveSkillCount(true) > 0 then
 		return false
 	end
 
 	if string.find(skillName, "force_sensitive_") and CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and CreatureObject(pPlayer):getForceSensitiveSkillCount(false) <= 12 then
-		return false
-	end
-
-	if string.find(skillName, "force_discipline_") and CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_03") and not CreatureObject(pPlayer):villageKnightPrereqsMet(skillName) then
 		return false
 	end
 

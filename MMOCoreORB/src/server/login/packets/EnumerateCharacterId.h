@@ -37,7 +37,7 @@ public:
 			insertLong(entry->getObjectID()); // Player ID
 
 			insertInt(entry->getGalaxyID()); // Server ID That Character Is On
-			insertInt(0x01); // Character Type - Regular Characters 1, Pre-Pub9 Jedi 2
+			insertInt(entry->getJedi() ? 0x02 : 0x01); // Character Type - Regular Characters 1, Pre-Pub9 Jedi 2
 		}
 	}
 

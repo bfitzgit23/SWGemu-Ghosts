@@ -42,5 +42,3 @@
 
 includeFile("language/serverobjects.lua")
 includeFile("staff/serverobjects.lua")
-includeFile("jedi_grand_master_xp.lua")
-includeFile("jedi_discipline_commands.lua")

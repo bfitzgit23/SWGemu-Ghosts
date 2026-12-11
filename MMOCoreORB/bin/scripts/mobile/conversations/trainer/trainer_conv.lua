@@ -148,14 +148,15 @@ createTrainerConversationTemplate("weaponsmithTrainerConvoTemplate", "trainer_we
 
 createTrainerConversationTemplate("fsTrainerConvoTemplate", "trainer_fs")
 createTrainerConversationTemplate("jediTrainerConvoTemplate", "trainer_jedi")
-createTrainerConversationTemplate("grandJediMasterTrainerConvoTemplate", "trainer_jedi_grand_master")
-createTrainerConversationTemplate("darkJediLordTrainerConvoTemplate", "trainer_jedi_dark_lord")
+createTrainerConversationTemplate("grandJediMasterTrainerConvoTemplate", "trainer_jedi")
+createTrainerConversationTemplate("darkJediLordTrainerConvoTemplate", "trainer_jedi")
 
 -- Ghosts: grey jedi village trainers (Aurilia). Their creature templates
 -- reference these conversation template names but they were never created,
 -- so the trainers were CONVERSABLE-but-silent. Each trains its own tier's
 -- force_rank_gray skill list as defined in trainerData.lua.
-createTrainerConversationTemplate("combatjedigrayTrainerConvoTemplate", "trainer_combatjedigray")
-createTrainerConversationTemplate("combatjedigrayelderTrainerConvoTemplate", "trainer_combatjedigrayelder")
-createTrainerConversationTemplate("combatjedigrayelderrankTrainerConvoTemplate", "trainer_combatjedigrayelderrank")
-createTrainerConversationTemplate("combatjedigrayelderrankcouncilTrainerConvoTemplate", "trainer_combatjedigrayelderrankcouncil")
+-- Pre-9: retired FRS/grey village trainers (force_rank_gray/combat_jedi)
+-- createTrainerConversationTemplate("combatjedigrayTrainerConvoTemplate", "trainer_combatjedigray")
+-- createTrainerConversationTemplate("combatjedigrayelderTrainerConvoTemplate", "trainer_combatjedigrayelder")
+-- createTrainerConversationTemplate("combatjedigrayelderrankTrainerConvoTemplate", "trainer_combatjedigrayelderrank")
+-- createTrainerConversationTemplate("combatjedigrayelderrankcouncilTrainerConvoTemplate", "trainer_combatjedigrayelderrankcouncil")

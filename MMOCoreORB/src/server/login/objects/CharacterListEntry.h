@@ -16,6 +16,7 @@ private:
 	String surName;
 	uint32 race = 0;
 	uint32 gender = 0;
+	uint32 jedi = 0;
 	Time creationDate;
 
 	String galaxyName;
@@ -35,6 +36,7 @@ public:
 		surName = e.surName;
 		race = e.race;
 		gender = e.gender;
+		jedi = e.jedi;
 		creationDate = e.creationDate;
 
 		galaxyName = e.galaxyName;
@@ -54,6 +56,7 @@ public:
 		surName = e.surName;
 		race = e.race;
 		gender = e.gender;
+		jedi = e.jedi;
 		creationDate = e.creationDate;
 
 		galaxyName = e.galaxyName;
@@ -92,6 +95,10 @@ public:
 		return gender;
 	}
 
+	uint32 getJedi() const {
+		return jedi;
+	}
+
 	uint64 getObjectID() const {
 		return objectID;
 	}
@@ -126,6 +133,10 @@ public:
 
 	void setGender(uint32 gender) {
 		this->gender = gender;
+	}
+
+	void setJedi(uint32 jedi) {
+		this->jedi = jedi;
 	}
 
 	void setObjectID(uint64 objectID) {

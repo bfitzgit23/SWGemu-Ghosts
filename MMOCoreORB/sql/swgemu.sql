@@ -213,6 +213,7 @@ CREATE TABLE  `swgemu`.`characters` (
   `surname` varchar(20) DEFAULT NULL,
   `race` tinyint(2) NOT NULL DEFAULT '0',
   `gender` tinyint(1) NOT NULL DEFAULT '0',
+  `jedi` tinyint(1) NOT NULL DEFAULT '0',
   `template` tinytext NOT NULL,
   `creation_date` TIMESTAMP NOT NULL,
   PRIMARY KEY (`character_oid`),
@@ -242,6 +243,7 @@ CREATE TABLE  `swgemu`.`characters_dirty` (
   `surname` varchar(20) DEFAULT NULL,
   `race` tinyint(2) NOT NULL DEFAULT '0',
   `gender` tinyint(1) NOT NULL DEFAULT '0',
+  `jedi` tinyint(1) NOT NULL DEFAULT '0',
   `template` tinytext NOT NULL,
   `creation_date` TIMESTAMP NOT NULL,
   PRIMARY KEY (`character_oid`)

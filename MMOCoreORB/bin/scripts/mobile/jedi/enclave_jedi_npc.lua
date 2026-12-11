@@ -2,7 +2,7 @@
     Ghosts of the Old Republic - Enclave Jedi NPC Template
     Location: MMOCoreORB/bin/scripts/mobile/jedi/enclave_jedi_npc.lua
 
-    Used for Council Elder, Dark Arbiter, Jedi Grand Master, Dark Council Sovereign.
+    Used for the Pre-9 Jedi Master and Dark Jedi Master trainers.
     - CONVERSABLE: shows talk cursor, allows radial menu interaction
     - No AIENABLED: fully stationary, no pathfinding, no ramp-running
     - pvpBitmask = NONE: non-attackable
@@ -31,7 +31,7 @@ CreatureTemplates:addCreatureTemplate(enclave_jedi_npc, "enclave_jedi_npc")
 
 -- Ghosts: these council NPCs were CONVERSABLE but carried no conversation
 -- template, so clicking them did nothing. Light and dark variants now use the
--- enclave trainer conversations so each side trains its own tree.
+-- standard Jedi trainer conversation so each side trains the Pre-9 tree.
 enclave_jedi_npc_light = Creature:new {
     customName          = "Jedi",
     socialGroup         = "neutral",
@@ -41,14 +41,14 @@ enclave_jedi_npc_light = Creature:new {
     damageMin           = 0,
     damageMax           = 0,
     baseXp              = 0,
-    baseHAM            = 1000,
+    baseHAM             = 1000,
     baseHAMmax          = 1000,
     pvpBitmask          = NONE,
     creatureBitmask     = NONE,
     optionsBitmask      = CONVERSABLE,
     templates           = { "object/mobile/dressed_fs_village_elder.iff" },
     conversationTemplate = "grandJediMasterTrainerConvoTemplate",
-    trainerType         = "trainer_jedi_grand_master",
+    trainerType         = "trainer_jedi",
     attacks             = {},
 }
 
@@ -63,14 +63,14 @@ enclave_jedi_npc_dark = Creature:new {
     damageMin           = 0,
     damageMax           = 0,
     baseXp              = 0,
-    baseHAM            = 1000,
+    baseHAM             = 1000,
     baseHAMmax          = 1000,
     pvpBitmask          = NONE,
     creatureBitmask     = NONE,
     optionsBitmask      = CONVERSABLE,
     templates           = { "object/mobile/dressed_fs_village_elder.iff" },
     conversationTemplate = "darkJediLordTrainerConvoTemplate",
-    trainerType         = "trainer_jedi_dark_lord",
+    trainerType         = "trainer_jedi",
     attacks             = {},
 }
 

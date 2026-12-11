@@ -1,6 +1,6 @@
 jedi_grand_master_trainer = Creature:new {
 	objectName = "@mob/creature_names:trainer_jedi_grand_master",
-	customName = "Grand Jedi Master Trainer",
+	customName = "Jedi Master Trainer",
 	randomNameType = NAME_GENERIC,
 	randomNameTag = false,
 	planetMapCategory = "trainer_jedi",
@@ -33,7 +33,7 @@ jedi_grand_master_trainer = Creature:new {
 	lootGroups = {},
 	weapons = {},
 	conversationTemplate = "grandJediMasterTrainerConvoTemplate",
-	trainerType = "trainer_jedi_grand_master",
+	trainerType = "trainer_jedi",
 	attacks = {}
 }
 

@@ -2,7 +2,9 @@
     Ghosts of the Old Republic - Enclave NPC Spawns
     Location: MMOCoreORB/bin/scripts/screenplays/jedi/enclave_spawns.lua
 
-    Spawns Knight and Master trial NPCs inside both enclaves on Yavin 4.
+    Spawns the Pre-9 Jedi Master and Dark Jedi Master trainers inside both
+    enclaves on Yavin 4. The old FRS Council Elder and Dark Arbiter NPCs are
+    no longer spawned.
 
     TEMPLATE NAMES: spawnMobile takes the key from addCreatureTemplate(),
     NOT an IFF path. All templates used here are confirmed registered
@@ -30,35 +32,13 @@ registerScreenPlay("EnclaveSpawns", true)
 -- Light enclave teleport-in spot (forceRoom) = {0, -15.1, 24.4} cell 8525418
 --   -> Light Master moved to {0, -15.1, 10.0} to avoid overlap
 -- Dark enclave forcePush = {0.1, -43.4, -31.1} cell 3435634
---   -> Dark Knight already offset at x=16 so fine
+--   -> Dark Master at the arena hall
 -- NPCs use enclave_jedi_npc template: CONVERSABLE, no AIENABLED (stationary)
-
-local LIGHT_KNIGHT_CONFIG = {
-    zone     = "yavin4",
-    template = "enclave_jedi_npc_light",
-    name     = "Council Elder",
-    x        = 8.0,
-    z        = -18.9,
-    y        = 20.0,
-    heading  = 180,
-    cellID   = 8525439,   -- Light enclave lobby
-}
-
-local DARK_KNIGHT_CONFIG = {
-    zone     = "yavin4",
-    template = "enclave_jedi_npc_dark",
-    name     = "Dark Arbiter",
-    x        = 16.0,
-    z        = -43.4,
-    y        = -35.0,
-    heading  = 0,
-    cellID   = 3435634,   -- Dark enclave antechamber
-}
 
 local LIGHT_MASTER_CONFIG = {
     zone     = "yavin4",
     template = "enclave_jedi_npc_light",
-    name     = "Jedi Grand Master",
+    name     = "Jedi Master",
     x        = 0.0,
     z        = -15.1,
     y        = 10.0,      -- Offset from forceRoom teleport dest (y=24.4) to avoid overlap
@@ -69,7 +49,7 @@ local LIGHT_MASTER_CONFIG = {
 local DARK_MASTER_CONFIG = {
     zone     = "yavin4",
     template = "enclave_jedi_npc_dark",
-    name     = "Dark Council Sovereign",
+    name     = "Dark Jedi Master",
     x        = 0.0,
     z        = -43.4,
     y        = -31.1,
@@ -81,8 +61,6 @@ local DARK_MASTER_CONFIG = {
 -- NPC ID TRACKING
 -- ============================================================
 
-local lightKnightID  = 0
-local darkKnightID   = 0
 local lightMasterID  = 0
 local darkMasterID   = 0
 
@@ -91,8 +69,6 @@ local darkMasterID   = 0
 -- ============================================================
 
 function EnclaveSpawns:start()
-    self:spawnLightKnight()
-    self:spawnDarkKnight()
     self:spawnLightMaster()
     self:spawnDarkMaster()
     createEvent(300000, "EnclaveSpawns", "checkAndRespawn", nil, "")
@@ -111,20 +87,6 @@ local function doSpawn(cfg)
     SceneObject(pNPC):setCustomObjectName(cfg.name)
     print("EnclaveSpawns: Spawned " .. cfg.name .. " (ID: " .. tostring(SceneObject(pNPC):getObjectID()) .. ")")
     return pNPC
-end
-
-function EnclaveSpawns:spawnLightKnight()
-    local pNPC = doSpawn(LIGHT_KNIGHT_CONFIG)
-    if pNPC ~= nil then
-        lightKnightID = SceneObject(pNPC):getObjectID()
-    end
-end
-
-function EnclaveSpawns:spawnDarkKnight()
-    local pNPC = doSpawn(DARK_KNIGHT_CONFIG)
-    if pNPC ~= nil then
-        darkKnightID = SceneObject(pNPC):getObjectID()
-    end
 end
 
 function EnclaveSpawns:spawnLightMaster()
@@ -146,12 +108,6 @@ end
 -- ============================================================
 
 function EnclaveSpawns:checkAndRespawn(pObj, params)
-    if lightKnightID == 0 or getSceneObject(lightKnightID) == nil then
-        self:spawnLightKnight()
-    end
-    if darkKnightID == 0 or getSceneObject(darkKnightID) == nil then
-        self:spawnDarkKnight()
-    end
     if lightMasterID == 0 or getSceneObject(lightMasterID) == nil then
         self:spawnLightMaster()
     end

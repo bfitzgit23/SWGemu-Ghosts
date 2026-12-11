@@ -25,14 +25,15 @@ VillageJediManager = JediManager:new {
 
 -- Ghosts: replace the client's double-bladed Jedi starter with the intended
 -- training lightsaber. The polearm needs cert_polearmlightsaber, which a new
--- combat_jedi_novice does not have, so it cannot be used to attack.
+-- jedi_padawan_novice does not have, so it cannot be used to attack.
 function VillageJediManager:onPlayerCreated(pCreature)
 	if (pCreature == nil) then
 		return
 	end
 
 	local pPlayer = CreatureObject(pCreature)
-	local isJediStarter = pPlayer:hasSkill("combat_jedi_novice")
+	local isJediStarter = pPlayer:hasSkill("jedi_padawan_novice")
+		or pPlayer:hasSkill("combat_jedi_novice")
 		or pPlayer:hasSkill("force_rank_gray_novice")
 
 	if (not isJediStarter) then
@@ -295,16 +296,20 @@ end
 -- Ghosts: FS skills and Jedi title skills are freely learnable; holocron/grey-jedi
 -- eligibility is enforced upstream. Village access is no longer required.
 function VillageJediManager:canLearnSkill(pPlayer, skillName)
-	if skillName == "force_title_jedi_rank_03" and not CreatureObject(pPlayer):villageKnightPrereqsMet("") then
-		return false
-	end
-
+	-- Ghosts: all Pre-9 Jedi and Force Sensitive skills train without the
+	-- vanilla Village eligibility checks. The custom unlock gates entry.
 	return true
 end
 
 --Check to ensure force skill prerequisites are maintained
 function VillageJediManager:canSurrenderSkill(pPlayer, skillName)
 	if (readScreenPlayData(pPlayer, "ResetKnightTrials", "allow") == "1") then
+		return true
+	end
+
+	-- One-shot Pre-9 login migration bypass. Without this the force-title
+	-- and rank-tree surrender checks would block the conversion.
+	if (readScreenPlayData(pPlayer, "Pre9Conversion", "allow") == "1") then
 		return true
 	end
 	-- Ghosts admin: one-shot Bennji Jedi skill reset bypass.
@@ -318,15 +323,6 @@ function VillageJediManager:canSurrenderSkill(pPlayer, skillName)
 	end
 
 	if string.find(skillName, "force_sensitive_") and CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and CreatureObject(pPlayer):getForceSensitiveSkillCount(false) <= 12 then
-		return false
-	end
-
-	local isJediTreeSkill = string.find(skillName, "force_discipline_") ~= nil
-		or string.find(skillName, "jedi_padawan_") ~= nil
-		or string.find(skillName, "jedi_light_side_") ~= nil
-		or string.find(skillName, "jedi_dark_side_") ~= nil
-
-	if isJediTreeSkill and CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_03") and not CreatureObject(pPlayer):villageKnightPrereqsMet(skillName) then
 		return false
 	end
 
