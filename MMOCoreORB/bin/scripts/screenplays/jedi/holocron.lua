@@ -30,6 +30,27 @@ local function sendForceMessage(pCreature, msg)
     CreatureObject(pCreature):sendSystemMessage("\\#FFFF00[The Force] \\#FFFFFF" .. msg)
 end
 
+local function showRechargeRefusal(pCreature, message, useStf)
+    if useStf then
+        CreatureObject(pCreature):sendSystemMessage("@jedi_spam:holocron_force_max")
+    else
+        sendForceMessage(pCreature, message)
+    end
+
+    local sui = SuiMessageBox.new("HolocronJedi", "emptyCallback")
+    sui.setTitle("Recharge Force")
+    sui.setPrompt(message)
+    sui.setOkButtonText("Understood")
+    sui.setCancelButtonText("Close")
+    sui.sendTo(pCreature)
+end
+
+-- Ghosts: Pre-9 and Grey Jedi can have jediState 1 even though they are
+-- Force users.  isJedi() requires jediState >= 2, so accept any Jedi state.
+local function holocron_isForceUser(pGhost)
+    return pGhost ~= nil and PlayerObject(pGhost):getJediState() >= 1
+end
+
 -- Defined with the ambusher content near the end of this file; the consume
 -- path runs from this scope too, so it needs a forward declaration.
 local spawn_holocron_searcher
@@ -49,7 +70,7 @@ local function holocron_replenish_force(pCreature)
 
     local pGhost = CreatureObject(pCreature):getPlayerObject()
 
-    if pGhost == nil or not PlayerObject(pGhost):isJedi() then
+    if not holocron_isForceUser(pGhost) then
         return
     end
 
@@ -80,20 +101,28 @@ local function holocron_consume_for_force(pCreature, pTarget)
 
     local pGhost = CreatureObject(pCreature):getPlayerObject()
 
-    if pGhost == nil or not PlayerObject(pGhost):isJedi() then
-        sendForceMessage(pCreature, "The holocron has nothing to share with you.")
+    if not holocron_isForceUser(pGhost) then
+        showRechargeRefusal(pCreature, "The holocron has nothing to share with you.")
         return false
     end
 
     local forceMax = PlayerObject(pGhost):getForcePowerMax()
+    local forcePower = PlayerObject(pGhost):getForcePower()
 
-    if forceMax <= 0 or PlayerObject(pGhost):getForcePower() >= forceMax then
-        CreatureObject(pCreature):sendSystemMessage("@jedi_spam:holocron_force_max")
+    print("[HolocronRecharge] " .. CreatureObject(pCreature):getFirstName() .. " force=" .. forcePower .. "/" .. forceMax .. " cooldown=" .. tostring(CreatureObject(pCreature):checkCooldownRecovery(HOLOCRON_FORCE_COOLDOWN_KEY)))
+
+    if forceMax <= 0 then
+        showRechargeRefusal(pCreature, "The holocron cannot restore your Force right now.")
+        return false
+    end
+
+    if forcePower >= forceMax then
+        showRechargeRefusal(pCreature, "Your Force is already at its maximum. The holocron remains untouched.", true)
         return false
     end
 
     if not CreatureObject(pCreature):checkCooldownRecovery(HOLOCRON_FORCE_COOLDOWN_KEY) then
-        sendForceMessage(pCreature, "The holocron has already shared its power with you. It will answer again within the hour.")
+        showRechargeRefusal(pCreature, "The holocron has already shared its power with you. It will answer again within the hour.")
         return false
     end
 
@@ -173,8 +202,12 @@ local function getTotalStudies(pCreature)
         if cumulative ~= nil then
             -- Ghosts: if status is empty but cumulative data exists,
             -- treat as padawan stage (first progression stage)
-            if status == "padawan" or status == "" then
+            if status == "padawan" then
                 wsd(pCreature, "holocrons_used", math.max(0, cumulative - PADAWAN_STUDIES_NEEDED))
+            elseif status == "" or status == "none" then
+                -- Ghosts: a pre-Padawan character has not spent the first ten
+                -- studies yet. The old code subtracted them and zeroed the count.
+                wsd(pCreature, "holocrons_used", math.max(0, cumulative))
             elseif status == "knight" then
                 wsd(pCreature, "master_holocrons_used", math.max(0, cumulative - KNIGHT_STUDIES_NEEDED))
             end
@@ -217,7 +250,7 @@ local function ensureForceSensitiveSchematics(pCreature)
         "object/draft_schematic/weapon/lightsaber/lightsaber_refined_crystal_pack.iff", 2, -1, true)
 end
 
-local function replaceEnclaveWaypoint(pCreature, alignment)
+local function clearEnclaveWaypoint(pCreature)
     local pGhost = CreatureObject(pCreature):getPlayerObject()
     if pGhost == nil then return end
 
@@ -225,6 +258,20 @@ local function replaceEnclaveWaypoint(pCreature, alignment)
     if oldID > 0 then PlayerObject(pGhost):removeWaypoint(oldID, true) end
     local oldDarkID = tonumber(rsd(pCreature, "jedi_enclave_waypoint_id_dark")) or 0
     if oldDarkID > 0 then PlayerObject(pGhost):removeWaypoint(oldDarkID, true) end
+
+    wsd(pCreature, "jedi_enclave_waypoint_id", 0)
+    wsd(pCreature, "jedi_enclave_waypoint_id_dark", 0)
+end
+
+local function replaceEnclaveWaypoint(pCreature, alignment)
+    clearEnclaveWaypoint(pCreature)
+
+    if rsd(pCreature, "jedi_enclave_waypoints_enabled") == "0" then
+        return
+    end
+
+    local pGhost = CreatureObject(pCreature):getPlayerObject()
+    if pGhost == nil then return end
 
     -- A Jedi who has not committed to a side is shown both enclaves, so the
     -- choice of Light or Dark is theirs to make. Once the trial locks the
@@ -429,6 +476,32 @@ HolocronJedi = ScreenPlay:new {
 
 -- Invoked by holocron observers/radials; it has no startup work.
 registerScreenPlay("HolocronJedi", false)
+
+function HolocronJedi:toggleEnclaveWaypoints(pCreature)
+    if pCreature == nil then return end
+
+    local pGhost = CreatureObject(pCreature):getPlayerObject()
+    if pGhost == nil or not PlayerObject(pGhost):isJedi() then
+        CreatureObject(pCreature):sendSystemMessage("Only Jedi can use the guide waypoints.")
+        return
+    end
+
+    if rsd(pCreature, "jedi_enclave_waypoints_enabled") == "0" then
+        wsd(pCreature, "jedi_enclave_waypoints_enabled", "1")
+        replaceEnclaveWaypoint(pCreature, rsd(pCreature, "jedi_alignment"))
+        CreatureObject(pCreature):sendSystemMessage("Enclave guide waypoints are on.")
+    else
+        wsd(pCreature, "jedi_enclave_waypoints_enabled", "0")
+        clearEnclaveWaypoint(pCreature)
+        CreatureObject(pCreature):sendSystemMessage("Enclave guide waypoints are off.")
+    end
+end
+
+function toggleEnclaveGuideWaypoints(pCreature)
+    if HolocronJedi ~= nil and HolocronJedi.toggleEnclaveWaypoints ~= nil then
+        HolocronJedi:toggleEnclaveWaypoints(pCreature)
+    end
+end
 
 function HolocronJedi:showDiscoveryPopup(pPlayer, params)
     if pPlayer == nil then return end
@@ -702,7 +775,7 @@ function HolocronJedi:searcherAttack(pSearcher, params)
     end
 end
 
--- The ambusher is a level 300 Force user. Keep it on a dedicated template so
+-- The ambusher is a level 78 Force user. Keep it on a dedicated template so
 -- the level 90 force_trained_archaist used by ordinary world spawns does not
 -- change. The dialogue cycles for the longer knight/master study chains.
 local HOLOCRON_SEARCHER_LINES = {
@@ -770,6 +843,7 @@ function holocron_use_for_studies(pCreature, pTarget)
         else
             sendForceMessage(pCreature, "You study the holocron carefully. Ancient knowledge flows through you. (10/10)")
             sendForceMessage(pCreature, "Something profound shifts within you. You have absorbed all you can for now. Seek the Gatekeeper.")
+            createEvent(5000, "HolocronJedi", "summonGatekeeper", pCreature, "")
         end
 
         spawn_holocron_searcher(pCreature, used)
@@ -795,16 +869,16 @@ function holocron_use_for_studies(pCreature, pTarget)
             local alignment = rsd(pCreature, "jedi_alignment")
             if alignment == "dark" then
                 replaceEnclaveWaypoint(pCreature, "dark")
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The dark side has tested your resolve and found you worthy.\n\nThe time has come to face the trials of Dark Knighthood. Speak to the Gatekeeper again when you are ready.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The dark side has tested your resolve and found you worthy.\n\nThe time has come to face the trials of Dark Knighthood. Speak to the Gatekeeper again when you are ready.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
                 sendMail("The Force", "The Path to Dark Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             elseif alignment == "light" then
                 -- Light alignment already chosen
                 replaceEnclaveWaypoint(pCreature, "light")
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has tested your patience and found you worthy.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has tested your patience and found you worthy.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
                 sendMail("The Force", "The Path to Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             else
                 -- The Gatekeeper's moral assessment chooses one path later.
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has found you ready.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready to choose your path.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has found you ready.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready to choose your path.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
                 sendMail("The Force", "The Path to Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             end
 
@@ -920,6 +994,12 @@ function holocron_use_custom(pCreature, pTarget)
     else
         holocron_use_for_studies(pCreature, pTarget)
     end
+end
+
+function HolocronJedi:summonGatekeeper(pCreature, params)
+    if pCreature == nil then return end
+    print("[JediChoice] summonGatekeeper for " .. CreatureObject(pCreature):getFirstName())
+    holocron_speak_to_gatekeeper(pCreature, nil)
 end
 
 function holocron_speak_to_gatekeeper(pCreature, pTarget)
@@ -1113,6 +1193,22 @@ function HolocronJedi:onPlayerLoggedIn(pCreature)
     local status    = rsd(pCreature, "jedi_status")
     local alignment = rsd(pCreature, "jedi_alignment")
     if status == nil then return end
+
+    if status == "" or status == "none" then
+        print("[JediChoice] " .. CreatureObject(pCreature):getFirstName() .. " status='" .. status ..
+            "' studies=" .. getTotalStudies(pCreature) ..
+            " active='" .. rsd(pCreature, "padawan_test_active") ..
+            "' done='" .. rsd(pCreature, "padawan_test_done") .. "'")
+    end
+
+    -- Ghosts: a player who finished the tenth study before the Gatekeeper was
+    -- summoned (or who logged out at the threshold) gets the Gatekeeper on
+    -- login. This also covers the character that triggered the old bug.
+    if (status == "" or status == "none") and
+            getTotalStudies(pCreature) >= PADAWAN_STUDIES_NEEDED and
+            rsd(pCreature, "padawan_test_active") ~= "1" then
+        createEvent(5000, "HolocronJedi", "summonGatekeeper", pCreature, "")
+    end
 
     if CreatureObject(pCreature):hasSkill("force_title_jedi_novice") or
             CreatureObject(pCreature):hasSkill("force_title_jedi_rank_01") or

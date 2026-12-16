@@ -29,10 +29,10 @@ local PRE9_FLAG_NAMESPACE = "JediPre9"
 local PRE9_FLAG_KEY = "converted"
 local PRE9_BRANCHES = { "saber", "healing", "force_power", "force_manipulation" }
 
--- Every custom/above-rank tree that has to go. Format: {prefix, {branches}}.
+-- Pre-9 trees that have to go. The restored Grand Master and Dark Lord
+-- extensions are deliberately NOT in this list; conversion must preserve
+-- them now that they are part of the supported Pre-9 prestige path.
 local PRE9_REVOKE_TREES = {
-	{ "jedi_grand_master", { "lightsaber", "force_powers", "defence", "guardian" } },
-	{ "jedi_dark_lord", { "lightsaber", "force_powers", "defence", "tyrant" } },
 	{ "jedi_light_side_journeyman", PRE9_BRANCHES },
 	{ "jedi_light_side_master", PRE9_BRANCHES },
 	{ "jedi_dark_side_journeyman", PRE9_BRANCHES },
@@ -90,6 +90,15 @@ end
 
 local function pre9HasTree(pPlayer, prefix)
 	return pre9HasSkill(pPlayer, prefix) or pre9HasSkill(pPlayer, prefix .. "_novice") or pre9HasSkill(pPlayer, prefix .. "_master")
+end
+
+-- Ghosts: a Grey Jedi is not an old Pre-9 Jedi.  The conversion below used to
+-- remove the combat_jedi tree and grant the Padawan and Jedi Knight trees on
+-- the first login, so a new Grey Jedi started as a Jedi Knight.
+local function pre9IsGreyJedi(pPlayer)
+	return pre9HasTree(pPlayer, "combat_jedi") or
+			pre9HasTree(pPlayer, "combat_jedi_elder") or
+			pre9HasTree(pPlayer, "force_rank_gray")
 end
 
 local function pre9HasOldJediSkills(pPlayer)
@@ -163,6 +172,26 @@ local function pre9GrantPadawanTree(pPlayer)
 	pre9Grant(pPlayer, "jedi_padawan_master")
 end
 
+-- Keep the free profession root box with every Pre-9 novice box.  The root is
+-- the tree header in the skills window; the trainer auto-grants it too.
+local PRE9_TREE_ROOTS = {
+	{ "jedi_padawan_novice", "jedi_padawan" },
+	{ "jedi_light_side_journeyman_novice", "jedi_light_side_journeyman" },
+	{ "jedi_light_side_master_novice", "jedi_light_side_master" },
+	{ "jedi_dark_side_journeyman_novice", "jedi_dark_side_journeyman" },
+	{ "jedi_dark_side_master_novice", "jedi_dark_side_master" },
+	{ "jedi_grand_master_novice", "jedi_grand_master" },
+	{ "jedi_dark_lord_novice", "jedi_dark_lord" },
+}
+
+local function pre9EnsureTreeRoots(pPlayer)
+	for i = 1, #PRE9_TREE_ROOTS, 1 do
+		if (pre9HasSkill(pPlayer, PRE9_TREE_ROOTS[i][1]) and not pre9HasSkill(pPlayer, PRE9_TREE_ROOTS[i][2])) then
+			pre9Grant(pPlayer, PRE9_TREE_ROOTS[i][2])
+		end
+	end
+end
+
 local function pre9GrantPadawanTitles(pPlayer)
 	pre9Grant(pPlayer, "force_title_jedi_rank_01")
 	pre9Grant(pPlayer, "force_title_jedi_rank_02")
@@ -192,6 +221,10 @@ function JediTrials:convertToPre9(pPlayer)
 	end
 
 	if (readScreenPlayData(pPlayer, PRE9_FLAG_NAMESPACE, PRE9_FLAG_KEY) == "1") then
+		return false
+	end
+
+	if (pre9IsGreyJedi(pPlayer)) then
 		return false
 	end
 
@@ -242,8 +275,10 @@ function JediTrials:convertToPre9(pPlayer)
 		pre9GrantPadawanTree(pPlayer)
 
 		if (side == "dark") then
+			pre9Grant(pPlayer, "jedi_dark_side_journeyman")
 			pre9Grant(pPlayer, "jedi_dark_side_journeyman_novice")
 		else
+			pre9Grant(pPlayer, "jedi_light_side_journeyman")
 			pre9Grant(pPlayer, "jedi_light_side_journeyman_novice")
 		end
 
@@ -380,7 +415,40 @@ function JediTrials:isOnKnightTrials(pPlayer)
 end
 
 function JediTrials:onPlayerLoggedIn(pPlayer)
+	if (pPlayer == nil) then
+		return
+	end
+
+	if (pre9IsGreyJedi(pPlayer)) then
+		-- Keep the client's Jedi flag current without running any trial or
+		-- conversion code.  VillageJediManager already sets the state for a
+		-- normal Grey Jedi; this also covers an elder-only Grey.
+		local pGhost = CreatureObject(pPlayer):getPlayerObject()
+		if (pGhost ~= nil) then
+			local jediState = PlayerObject(pGhost):getJediState()
+			if (jediState >= 1) then
+				PlayerObject(pGhost):setJediState(jediState)
+			end
+		end
+		return
+	end
+
 	self:convertToPre9(pPlayer)
+
+	-- Ghosts: repair Pre-9 Jedi whose saved jediState is still 1.  They are
+	-- Force users, but isJedi() requires state 2, so other Jedi systems
+	-- would treat them as non-Jedi.
+	local pGhostState = CreatureObject(pPlayer):getPlayerObject()
+	if (pGhostState ~= nil and PlayerObject(pGhostState):getJediState() < 2) then
+		if (CreatureObject(pPlayer):hasSkill("jedi_padawan_novice") or
+				CreatureObject(pPlayer):hasSkill("jedi_light_side_journeyman_novice") or
+				CreatureObject(pPlayer):hasSkill("jedi_dark_side_journeyman_novice") or
+				CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02")) then
+			PlayerObject(pGhostState):setJediState(2)
+		end
+	end
+
+	pre9EnsureTreeRoots(pPlayer)
 	self:grantLegacyKnightTrialsAccess(pPlayer)
 
 	if (CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and tonumber(readScreenPlayData(pPlayer, "PadawanTrials", "completedTrials")) ~= 1) then
