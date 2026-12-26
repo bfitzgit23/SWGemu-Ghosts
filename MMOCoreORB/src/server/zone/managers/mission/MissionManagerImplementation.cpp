@@ -6,6 +6,7 @@
  */
 
 #include "server/zone/managers/mission/MissionManager.h"
+#include "engine/core/Core.h"
 #include "server/zone/objects/tangible/terminal/mission/MissionTerminal.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/creature/ai/AiAgent.h"
@@ -531,10 +532,15 @@ void MissionManagerImplementation::removeMission(MissionObject* mission, Creatur
 
 	if (player->isGrouped() && player->getGroup() != nullptr) {
 		Reference<GroupObject*> group = player->getGroup();
+		Reference<CreatureObject*> playerRef = player;
 
-		Locker locker(group);
+		// Do not take the group lock here: callers such as the mission abort callback run with the
+		// player locked, while awardReward() locks the player while holding the group lock.
+		Core::getTaskManager()->executeTask([group, playerRef] () {
+			Locker locker(group);
 
-		group->scheduleUpdateNearestMissionForGroup(player->getPlanetCRC());
+			group->scheduleUpdateNearestMissionForGroup(playerRef->getPlanetCRC());
+		}, "removeMissionLambda");
 	}
 }
 
@@ -2409,6 +2415,11 @@ bool MissionManagerImplementation::isBountyValidForPlayer(CreatureObject* player
 	bool isApexJedi =
 		creature->hasSkill("jedi_grand_master_master") ||
 		creature->hasSkill("jedi_dark_lord_master");
+
+	// Ghosts: Grey Jedi and grouped Jedi (group visibility disabled) are never
+	// valid bounty targets, even when they are Apex Jedi.
+	if (VisibilityManager::instance()->isVisibilitySuppressed(creature))
+		return false;
 
 	// Ghosts: Grand Masters and Dark Lord Masters remain valid bounty
 	// targets regardless of normal terminal visibility.

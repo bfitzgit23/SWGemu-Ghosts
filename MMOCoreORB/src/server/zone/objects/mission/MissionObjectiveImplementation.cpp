@@ -84,9 +84,16 @@ void MissionObjectiveImplementation::complete() {
 	task->execute();
 
 	if (player->isGrouped() && player->getGroup() != nullptr) {
-		GroupObject* group = player->getGroup();
-		Locker locker(group);
-		group->scheduleUpdateNearestMissionForGroup(player->getPlanetCRC());
+		Reference<GroupObject*> group = player->getGroup();
+
+		// Do not take the group lock here: complete() can run while the caller holds the player and
+		// lair locks (e.g. from the destroy-mission lair observer), and awardReward() takes the group
+		// lock before locking the player. Defer the group update to a task like updateMissionLocation().
+		Core::getTaskManager()->executeTask([group, player] () {
+			Locker locker(group);
+
+			group->scheduleUpdateNearestMissionForGroup(player->getPlanetCRC());
+		}, "completeMissionObjectiveLambda");
 	}
 
 	clearFailTask();
@@ -240,20 +247,31 @@ void MissionObjectiveImplementation::awardReward() {
 	int petFactionOutOfRangeCount = 0;
 
 	if (group != nullptr) {
-		Locker lockerGroup(group, _this.getReferenceUnsafeStaticCast());
+		Vector<ManagedReference<CreatureObject*> > groupMembers;
 
-		playerCount = group->getNumberOfPlayerMembers();
+		{
+			Locker lockerGroup(group, _this.getReferenceUnsafeStaticCast());
+
+			playerCount = group->getNumberOfPlayerMembers();
+
+			for (int i = 0; i < group->getGroupSize(); i++) {
+				Reference<CreatureObject*> groupMember = group->getGroupMember(i);
+
+				if (groupMember != nullptr) {
+					groupMembers.add(groupMember);
+				}
+			}
+		}
 
 #ifdef LOCKFREE_BCLIENT_BUFFERS
-	Reference<BasePacket*> pack = pmm;
+		Reference<BasePacket*> pack = pmm;
 #endif
 
-		for (int i = 0; i < group->getGroupSize(); i++) {
-			Reference<CreatureObject*> groupMember = group->getGroupMember(i);
-
-			if (groupMember == nullptr) {
-				continue;
-			}
+		// Iterate without the group lock: trx.addRelatedObject() locks group members, and holding
+		// the group lock while waiting for a member lock deadlocks with callers that hold the
+		// player lock and then take the group lock (mission complete, abort, mission terminal).
+		for (int i = 0; i < groupMembers.size(); i++) {
+			Reference<CreatureObject*> groupMember = groupMembers.get(i);
 
 			trx.addRelatedObject(groupMember);
 
