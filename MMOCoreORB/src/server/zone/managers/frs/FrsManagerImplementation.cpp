@@ -360,6 +360,21 @@ void FrsManagerImplementation::setupEnclaveRooms(BuildingObject* enclaveBuilding
 	}
 }
 
+// GHOSTS-ENCLAVE: highest FRS rank held through rank skills for one council side.
+static int getEnclaveSkillRank(CreatureObject* player, VectorMap<uint32, Reference<FrsRankingData*> >& rankingData) {
+	if (player == nullptr)
+		return -1;
+
+	for (int i = 11; i >= 0; --i) {
+		Reference<FrsRankingData*> rankData = rankingData.get(i);
+
+		if (rankData != nullptr && player->hasSkill(rankData->getSkillName()))
+			return i;
+	}
+
+	return -1;
+}
+
 void FrsManagerImplementation::verifyRoomAccess(CreatureObject* player, int playerRank) {
 	if (player == nullptr)
 		return;
@@ -387,13 +402,23 @@ void FrsManagerImplementation::verifyRoomAccess(CreatureObject* player, int play
 		return;
 
 	int roomReq = getRoomRequirement(cellID);
+	int effectiveRank = playerRank;
+	int skillRank = -1;
 
-	if (playerRank < 0) {
+	if (buildingType == COUNCIL_LIGHT)
+		skillRank = getEnclaveSkillRank(player, lightRankingData);
+	else if (buildingType == COUNCIL_DARK)
+		skillRank = getEnclaveSkillRank(player, darkRankingData);
+
+	if (skillRank > effectiveRank)
+		effectiveRank = skillRank;
+
+	if (effectiveRank < 0) {
 		if (buildingType == COUNCIL_LIGHT)
 			player->teleport(-5575, 0, 4905, 0);
 		else
 			player->teleport(5079, 0, 305, 0);
-	} else if (playerRank < roomReq) {
+	} else if (effectiveRank < roomReq) {
 		if (buildingType == COUNCIL_LIGHT)
 			player->teleport(-0.1f, -19.3f, 39.9f, 8525439);
 		else
@@ -1080,6 +1105,20 @@ void FrsManagerImplementation::adjustFrsExperience(CreatureObject* player, int a
 			demotePlayer(player);
 		}
 	}
+}
+
+int FrsManagerImplementation::getRequiredExperience(int councilType, int rank) {
+	Reference<FrsRankingData*> rankingData = nullptr;
+
+	if (councilType == COUNCIL_DARK)
+		rankingData = darkRankingData.get(rank);
+	else
+		rankingData = lightRankingData.get(rank);
+
+	if (rankingData == nullptr)
+		return 0;
+
+	return rankingData->getRequiredExperience();
 }
 
 Vector<uint64> FrsManagerImplementation::getFullPlayerList() {

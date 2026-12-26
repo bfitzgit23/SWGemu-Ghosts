@@ -27,26 +27,36 @@ function createTrainerConversationTemplate(templateName, typeOfTrainer)
 	trainer_unknown = ConvoScreen:new {
 		id = "trainer_unknown",
 		leftDialog = "@skill_teacher:trainer_unknown",
-		stopConversation = "true",
+		stopConversation = "false",
 		options = {}
 	}
 	trainerConvoTemplate:addScreen(trainer_unknown);
 
+	-- Ghosts: keep the conversation open on these screens so the handler can
+	-- show the text and a Goodbye option instead of closing the dialog at once.
 	topped_out = ConvoScreen:new {
 		id = "topped_out",
-		leftDialog = "",
-		stopConversation = "true",
+		leftDialog = "@skill_teacher:topped_out",
+		stopConversation = "false",
 		options = {}
 	}
 	trainerConvoTemplate:addScreen(topped_out);
 
 	no_qualify = ConvoScreen:new {
 		id = "no_qualify",
+		leftDialog = "@skill_teacher:no_qualify",
+		stopConversation = "false",
+		options = {}
+	}
+	trainerConvoTemplate:addScreen(no_qualify);
+
+	exit = ConvoScreen:new {
+		id = "exit",
 		leftDialog = "",
 		stopConversation = "true",
 		options = {}
 	}
-	trainerConvoTemplate:addScreen(no_qualify);
+	trainerConvoTemplate:addScreen(exit);
 
 	msg2_1 = ConvoScreen:new {
 		id = "msg2_1",
@@ -148,15 +158,13 @@ createTrainerConversationTemplate("weaponsmithTrainerConvoTemplate", "trainer_we
 
 createTrainerConversationTemplate("fsTrainerConvoTemplate", "trainer_fs")
 createTrainerConversationTemplate("jediTrainerConvoTemplate", "trainer_jedi")
-createTrainerConversationTemplate("grandJediMasterTrainerConvoTemplate", "trainer_jedi")
-createTrainerConversationTemplate("darkJediLordTrainerConvoTemplate", "trainer_jedi")
+createTrainerConversationTemplate("grandJediMasterTrainerConvoTemplate", "trainer_jedi_grand_master")
+createTrainerConversationTemplate("darkJediLordTrainerConvoTemplate", "trainer_jedi_dark_lord")
 
 -- Ghosts: grey jedi village trainers (Aurilia). Their creature templates
--- reference these conversation template names but they were never created,
--- so the trainers were CONVERSABLE-but-silent. Each trains its own tier's
--- force_rank_gray skill list as defined in trainerData.lua.
--- Pre-9: retired FRS/grey village trainers (force_rank_gray/combat_jedi)
--- createTrainerConversationTemplate("combatjedigrayTrainerConvoTemplate", "trainer_combatjedigray")
--- createTrainerConversationTemplate("combatjedigrayelderTrainerConvoTemplate", "trainer_combatjedigrayelder")
--- createTrainerConversationTemplate("combatjedigrayelderrankTrainerConvoTemplate", "trainer_combatjedigrayelderrank")
--- createTrainerConversationTemplate("combatjedigrayelderrankcouncilTrainerConvoTemplate", "trainer_combatjedigrayelderrankcouncil")
+-- reference these conversation template names. Each trains its own tier's
+-- grey Jedi skill list as defined in trainerData.lua.
+createTrainerConversationTemplate("combatjedigrayTrainerConvoTemplate", "trainer_combatjedigray")
+createTrainerConversationTemplate("combatjedigrayelderTrainerConvoTemplate", "trainer_combatjedigrayelder")
+createTrainerConversationTemplate("combatjedigrayelderrankTrainerConvoTemplate", "trainer_combatjedigrayelderrank")
+createTrainerConversationTemplate("combatjedigrayelderrankcouncilTrainerConvoTemplate", "trainer_combatjedigrayelderrankcouncil")

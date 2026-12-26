@@ -45,15 +45,11 @@ local function showRechargeRefusal(pCreature, message, useStf)
     sui.sendTo(pCreature)
 end
 
--- Ghosts: Pre-9 and Grey Jedi can have jediState 1 even though they are
--- Force users.  isJedi() requires jediState >= 2, so accept any Jedi state.
+-- Ghosts: Grey Jedi can have jediState 1 even though they are Force users.
+-- isJedi() requires jediState >= 2, so accept any Jedi state.
 local function holocron_isForceUser(pGhost)
     return pGhost ~= nil and PlayerObject(pGhost):getJediState() >= 1
 end
-
--- Defined with the ambusher content near the end of this file; the consume
--- path runs from this scope too, so it needs a forward declaration.
-local spawn_holocron_searcher
 
 -- Ghosts: a consumed holocron also replenishes the user's Force power, but at
 -- most once an hour, so holocrons cannot be chained into an endless refill.
@@ -132,11 +128,6 @@ local function holocron_consume_for_force(pCreature, pTarget)
     CreatureObject(pCreature):addCooldown(HOLOCRON_FORCE_COOLDOWN_KEY, HOLOCRON_FORCE_COOLDOWN_MILI)
     CreatureObject(pCreature):sendSystemMessage("@jedi_spam:holocron_force_replenish")
     sendForceMessage(pCreature, "The holocron's lingering power flows into you and your Force is restored.")
-
-    local status = rsd(pCreature, "jedi_status")
-    if status == "knight" or status == "master" then
-        spawn_holocron_searcher(pCreature, 0)
-    end
 
     return true
 end
@@ -503,6 +494,7 @@ function toggleEnclaveGuideWaypoints(pCreature)
     end
 end
 
+
 function HolocronJedi:showDiscoveryPopup(pPlayer, params)
     if pPlayer == nil then return end
     -- Skill acquisition can fire several eligibility callbacks in the same
@@ -791,7 +783,7 @@ local HOLOCRON_SEARCHER_LINES = {
     [10] = "You have done it... but my master sends one final hunter. Do not think you are safe yet.",
 }
 
-function spawn_holocron_searcher(pCreature, index)
+local function spawn_holocron_searcher(pCreature, index)
     if pCreature == nil then return end
 
     local zoneName = SceneObject(pCreature):getZoneName()
@@ -869,16 +861,16 @@ function holocron_use_for_studies(pCreature, pTarget)
             local alignment = rsd(pCreature, "jedi_alignment")
             if alignment == "dark" then
                 replaceEnclaveWaypoint(pCreature, "dark")
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The dark side has tested your resolve and found you worthy.\n\nThe time has come to face the trials of Dark Knighthood. Speak to the Gatekeeper again when you are ready.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The dark side has tested your resolve and found you worthy.\n\nThe time has come to face the trials of Dark Knighthood. Speak to the Gatekeeper again when you are ready.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
                 sendMail("The Force", "The Path to Dark Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             elseif alignment == "light" then
                 -- Light alignment already chosen
                 replaceEnclaveWaypoint(pCreature, "light")
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has tested your patience and found you worthy.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has tested your patience and found you worthy.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
                 sendMail("The Force", "The Path to Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             else
                 -- The Gatekeeper's moral assessment chooses one path later.
-                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has found you ready.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready to choose your path.\n\nYour training can continue at the Yavin enclave. The Light and Dark Jedi Enclaves are open to Padawans; their Jedi Master trainers teach the Pre-9 Padawan tree. The Knight trial itself starts from your holocron."
+                local mailBody = "You have absorbed the wisdom of ten holocrons. The Force has found you ready.\n\nThe time has come to face the trials of Knighthood. Speak to the Gatekeeper again when you are ready to choose your path.\n\nDo not go to the Yavin enclave yet. The Light and Dark Jedi Enclaves are for Knights - finish your Knight trial first, then travel there."
                 sendMail("The Force", "The Path to Knighthood", mailBody, CreatureObject(pCreature):getFirstName())
             end
 
@@ -979,12 +971,14 @@ function holocron_use_custom(pCreature, pTarget)
         shouldContactGatekeeper = getTotalStudies(pCreature) >= KNIGHT_STUDIES_NEEDED
     elseif status == "knight" then
         trainingPeriodActive = holocron_progression_training_notice(
-            pCreature, "knight_unlocked_at", "the Jedi Master or Dark Jedi Master trials")
+            pCreature, "knight_unlocked_at", "the Grand Jedi Master or Dark Jedi Lord trials")
         shouldContactGatekeeper = getTotalStudies(pCreature) >= MASTER_STUDIES_NEEDED
     elseif status == "master_novice" or status == "master_phase2" then
         trainingPeriodActive = holocron_progression_training_notice(
-            pCreature, "master_novice_unlocked_at", "the final Jedi Master or Dark Jedi Master trial")
-        shouldContactGatekeeper = (status == "master_phase2")
+            pCreature, "master_novice_unlocked_at", "the final Grand Jedi Master or Dark Jedi Lord trial")
+        -- Ghosts: after the training period, a Master Novice can reach the
+        -- Gatekeeper for the final trial that grants the master box.
+        shouldContactGatekeeper = true
     elseif status == "master" then
         shouldContactGatekeeper = true
     end
@@ -1026,11 +1020,19 @@ function holocron_speak_to_gatekeeper(pCreature, pTarget)
         end
     end
 
-    -- Master who has trained the full tree - begin master trial phase 3
-    if status == "master_phase2" then
+    -- Master Novice (phase 1 done) or legacy master_phase2 who has trained the
+    -- full tree - begin the final Gatekeeper trial.
+    if status == "master_novice" or status == "master_phase2" then
+        -- Player must have trained all four branches of their Grand Master
+        -- (light) or Dark Lord (dark) tree to box 04.
         local alignment = rsd(pCreature, "jedi_alignment")
-        local prefix = (alignment == "dark") and "jedi_dark_side_master" or "jedi_light_side_master"
-        local branches = { "saber", "healing", "force_power", "force_manipulation" }
+        local prefix = (alignment == "dark") and "jedi_dark_lord" or "jedi_grand_master"
+        local branches
+        if alignment == "dark" then
+            branches = { "lightsaber", "force_powers", "defence", "tyrant" }
+        else
+            branches = { "lightsaber", "force_powers", "defence", "guardian" }
+        end
         local hasFullTree = true
 
         for i = 1, #branches, 1 do
@@ -1038,11 +1040,10 @@ function holocron_speak_to_gatekeeper(pCreature, pTarget)
                 hasFullTree = false
             end
         end
-
         if hasFullTree then
             holocron_begin_master_trial_final(pCreature, pTarget)
         else
-            sendForceMessage(pCreature, "You must first train all four branches of your Jedi Master discipline at the enclave before facing this trial.")
+            sendForceMessage(pCreature, "You must first train all four branches of your Grand Master or Dark Lord discipline at the enclave before facing this trial.")
         end
         return
     end
@@ -1189,6 +1190,15 @@ function HolocronJedi:onPlayerLoggedIn(pCreature)
     self:checkDiscoveryEligibility(pCreature)
     -- Run the one-time cumulative-to-stage counter migration.
     getTotalStudies(pCreature)
+
+    -- Ghosts: resume (or clear) the Jedi hunter systems on login.  The
+    -- hunters only run for players who have the Jedi Master box.
+    if JediHunters ~= nil and JediHunters.onPlayerLoggedIn ~= nil then
+        JediHunters:onPlayerLoggedIn(pCreature)
+    end
+    if JediVisibilityHunters ~= nil and JediVisibilityHunters.onPlayerLoggedIn ~= nil then
+        JediVisibilityHunters:onPlayerLoggedIn(pCreature)
+    end
 
     local status    = rsd(pCreature, "jedi_status")
     local alignment = rsd(pCreature, "jedi_alignment")
@@ -1546,9 +1556,11 @@ function holocron_grant_padawan(pCreature, silent)
         end
     end
 
-    -- Pre-9: unlockJediPadawan grants the Padawan novice box; the four Padawan
-    -- branches are trained from the Jedi trainer. The old Force Discipline
-    -- trees are hidden and the custom Jedi Master/Dark Jedi Master layer is gone.
+    -- Ghosts (2026-10-12): Jedi discipline skills (lightsaber, powers, healing,
+    -- enhancements, defence) are intentionally NOT granted here any more. A
+    -- holocron-unlocked Padawan only gets force_title_jedi_rank_02 plus the
+    -- Force Sensitive (village) skill trees; disciplines are trained in-game
+    -- from the jedi trainer.
 
     -- The Village bypass was set before the FS grants above.
 
@@ -1618,14 +1630,33 @@ function holocron_grant_knight(pCreature, alignment, silent)
     writeScreenPlayData(pCreature, "JediTrials", "JediCouncil", tostring(councilType))
     CreatureObject(pCreature):setScreenPlayState(councilType, "HolocronKnightCouncil")
 
-    -- Ghosts Pre-9 progression: grant the Knight title here; the stock
-    -- light/dark Rank II entry box is granted by unlockJediKnight below.
+    -- Ghosts Jedi progression:
+    -- Grant Knight and FRS skills directly from Lua.
+    -- Third argument true bypasses normal skill requirements.
     if not CreatureObject(pCreature):hasSkill("force_title_jedi_rank_03") then
         awardSkill(pCreature, "force_title_jedi_rank_03", true)
     end
 
+    if alignment == "dark" then
+        if not CreatureObject(pCreature):hasSkill("force_rank_dark") then
+            awardSkill(pCreature, "force_rank_dark", true)
+        end
+
+        if not CreatureObject(pCreature):hasSkill("force_rank_dark_novice") then
+            awardSkill(pCreature, "force_rank_dark_novice", true)
+        end
+    else
+        if not CreatureObject(pCreature):hasSkill("force_rank_light") then
+            awardSkill(pCreature, "force_rank_light", true)
+        end
+
+        if not CreatureObject(pCreature):hasSkill("force_rank_light_novice") then
+            awardSkill(pCreature, "force_rank_light_novice", true)
+        end
+    end
+
     -- Finish normal Core3 Knight setup:
-    -- Jedi state, robe, music, enclave waypoint, and the Pre-9 Rank II box.
+    -- FRS council/rank, Jedi state, faction, robe, music, etc.
     if JediTrials ~= nil and JediTrials.unlockJediKnight ~= nil then
         JediTrials:unlockJediKnight(pCreature, silent)
     else
@@ -1635,9 +1666,8 @@ function holocron_grant_knight(pCreature, alignment, silent)
         return
     end
 
-    -- Start Jedi hunter systems.
-    createEvent(5000, "JediHunters", "startHunting", pCreature, "")
-    createEvent(5500, "JediVisibilityHunters", "checkVisibility", pCreature, "")
+    -- Ghosts: the Jedi hunter systems do not start at Knight.  They start
+    -- only when the Jedi Master box is granted (master_trial.lua).
 
     -- Silent grants (staff instant unlock) skip the roleplay mail.
     if not silent then
@@ -1652,14 +1682,14 @@ function holocron_grant_knight(pCreature, alignment, silent)
     end
 
     local firstName = CreatureObject(pCreature):getFirstName()
-    local nextRank = (alignment == "dark") and "Dark Jedi Master" or "Jedi Master"
+    local nextRank = (alignment == "dark") and "Dark Jedi Lord" or "Grand Jedi Master"
     sendMail(
         "The Force",
         "Jedi Progression - The Knight's Path",
         firstName .. ",\n\n" ..
         "The path of the Jedi cannot be rushed.\n\n" ..
         "You have become a Jedi Knight. You must now complete a further seven days of training before you may undertake the trials to become " .. nextRank .. ".\n\n" ..
-        "You may now travel to the Light or Dark Jedi Enclave on Yavin 4. The enclave is where Knights go - trainers, robe and the enclave waypoint - so this is the point where the trip makes sense.\n\n" ..
+        "You may now travel to the Light or Dark Jedi Enclave on Yavin 4. The enclave is where Knights go - council, robe, trainers and terminals - so this is the point where the trip makes sense.\n\n" ..
         "Use this time to train, grow, and master your connection to the Force.\n\n" ..
         "May the Force guide your path.",
         firstName
@@ -1679,12 +1709,12 @@ function holocron_begin_master_trial_legacy(pCreature, pTarget)
     local dark = (alignment == "dark")
 
     -- Gatekeeper dialogue SUI
-    local title = dark and "The Path of the Dark Jedi Master" or "The Path of the Jedi Master"
+    local title = dark and "The Path of the Dark Lord" or "The Path of the Grand Master"
     local prompt
     if dark then
-        prompt = name .. ", you have come far. Further than most dare.\n\nThe dark side has tested you. The Force itself has bent to your will.\n\nBut there is one final measure of your power. One who stood where you stand and chose a different path.\n\nA shadow of Revan stirs nearby. A memory of what could have been.\n\nProve you are worthy of the title of Dark Jedi Master. Destroy it."
+        prompt = name .. ", you have come far. Further than most dare.\n\nThe dark side has tested you. The Force itself has bent to your will.\n\nBut there is one final measure of your power. One who stood where you stand and chose a different path.\n\nA shadow of Revan stirs nearby. A memory of what could have been.\n\nProve you are worthy of the title of Dark Jedi Lord. Destroy it."
     else
-        prompt = name .. ", you have walked a long road.\n\nThe Force has guided you, tested you, and found you worthy at every turn.\n\nBut the title of Jedi Master is not given. It is earned.\n\nAn echo of Revan has manifested nearby. A remnant of the past.\n\nFace it. Defeat it. Prove you are worthy of the Force."
+        prompt = name .. ", you have walked a long road.\n\nThe Force has guided you, tested you, and found you worthy at every turn.\n\nBut the title of Grand Master is not given. It is earned.\n\nAn echo of Revan has manifested nearby. A remnant of the past.\n\nFace it. Defeat it. Prove you are worthy of the Force."
     end
 
     local sui = SuiMessageBox.new("HolocronJedi", "onMasterTrial1Confirm")
@@ -1714,9 +1744,9 @@ function HolocronJedi:onMasterTrial1Confirm(pPlayer, pSui, eventIndex, ...)
     end
 
     if alignment == "dark" then
-        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Revan - Dark Jedi Master Novice]: Your ambition reeks of desperation. I have seen this darkness before. In myself.")
+        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Revan - Dark Lord Novice]: Your ambition reeks of desperation. I have seen this darkness before. In myself.")
     else
-        CreatureObject(pPlayer):sendSystemMessage("\\#88CCFF[Revan - Jedi Master Novice]: You walk the light. As I once did. But the Force does not grant titles. It demands proof.")
+        CreatureObject(pPlayer):sendSystemMessage("\\#88CCFF[Revan - Grand Master Novice]: You walk the light. As I once did. But the Force does not grant titles. It demands proof.")
     end
 
     -- Add red waypoint
@@ -1747,9 +1777,9 @@ function holocron_begin_master_trial_final_legacy(pCreature, pTarget)
     local title = dark and "The Final Test" or "The Final Test"
     local prompt
     if dark then
-        prompt = name .. ", you have mastered the dark arts.\n\nBut Revan returns. Stronger now. A true echo of his full power.\n\nThe Dark Side does not grant the title of Dark Jedi Master lightly.\n\nDestroy him. Completely. Then it is yours."
+        prompt = name .. ", you have mastered the dark arts.\n\nBut Revan returns. Stronger now. A true echo of his full power.\n\nThe Dark Council does not grant the title of Dark Jedi Lord lightly.\n\nDestroy him. Completely. Then it is yours."
     else
-        prompt = name .. ", you have trained to the peak of the Jedi arts.\n\nRevan appears once more. This time at full strength.\n\nThe Council does not grant the title of Jedi Master without this final proof.\n\nFace him. Defeat him. The Force is with you."
+        prompt = name .. ", you have trained to the peak of the Jedi arts.\n\nRevan appears once more. This time at full strength.\n\nThe Council does not grant the title of Grand Master without this final proof.\n\nFace him. Defeat him. The Force is with you."
     end
 
     local sui = SuiMessageBox.new("HolocronJedi", "onMasterTrialFinalConfirm")
@@ -1778,9 +1808,9 @@ function HolocronJedi:onMasterTrialFinalConfirm(pPlayer, pSui, eventIndex, ...)
     end
 
     if alignment == "dark" then
-        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Revan - Dark Jedi Master]: This ends now. One of us walks away from this. It will not be you.")
+        CreatureObject(pPlayer):sendSystemMessage("\\#FF4444[Revan - Dark Jedi Lord]: This ends now. One of us walks away from this. It will not be you.")
     else
-        CreatureObject(pPlayer):sendSystemMessage("\\#88CCFF[Revan - Jedi Master]: I have faced greater Jedi than you. But the Force has spoken. Let us finish this.")
+        CreatureObject(pPlayer):sendSystemMessage("\\#88CCFF[Revan - Grand Jedi Master]: I have faced greater Jedi than you. But the Force has spoken. Let us finish this.")
     end
 
     local pGhost = CreatureObject(pPlayer):getPlayerObject()
@@ -1854,7 +1884,7 @@ function holocron_grant_master(pCreature)
     wsd(pCreature, "jedi_status", "master")
 
     if alignment == "dark" then
-        CreatureObject(pCreature):sendSystemMessage("\\#AA00AA Your dominion over the Dark Side is complete. You are a Dark Jedi Master. Bow to no one.")
+        CreatureObject(pCreature):sendSystemMessage("\\#AA00AA Your dominion over the Dark Side is complete. You are a Dark Lord. Bow to no one.")
     else
         CreatureObject(pCreature):sendSystemMessage("\\#FFFFFF The Force flows through you in its fullness. You are a Jedi Master. The galaxy looks to you for guidance.")
     end
@@ -2013,7 +2043,7 @@ local MAX_JEDI_DISCIPLINE_SKILLS = {
 }
 
 local MAX_DARK_LORD_SKILLS = {
-    -- Full Dark Jedi Master tree; requires Jedi state 8, granted below.
+    -- Full Dark Lord tree; requires Jedi state 8, granted below.
     "jedi_dark_lord_novice",
     "jedi_dark_lord_lightsaber_01",
     "jedi_dark_lord_lightsaber_02",
@@ -2035,7 +2065,7 @@ local MAX_DARK_LORD_SKILLS = {
 }
 
 local MAX_GRAND_MASTER_SKILLS = {
-    -- Full Jedi Master tree for light-side max builds.
+    -- Full Grand Master tree for light-side max builds.
     "jedi_grand_master_novice",
     "jedi_grand_master_lightsaber_01",
     "jedi_grand_master_lightsaber_02",
@@ -2182,9 +2212,8 @@ local MAX_MARKSMAN_SKILLS = {
 }
 
 local MAX_TITLE_SKILLS = {
-    -- Pre-9 titles: Knight on the way up, Jedi Master at the top.
-    -- The old custom master title and the FRS Guardian title are not granted.
-    "force_title_jedi_rank_03",
+    -- Jedi Master title boxes; zero point cost.
+    "force_title_jedi_rank_04",
     "force_title_jedi_master"
 }
 
@@ -2281,47 +2310,29 @@ function HolocronJedi:instantGrantJedi(pCreature, alignment, maxed, jediOnly)
         -- Foundation: Force Sensitive trees, Padawan title ranks and village access.
         holocron_grant_padawan(pCreature, true)
 
-        -- Knight: rank_03, Jedi state 4/8, robe, enclave waypoint and the
-        -- Pre-9 light/dark Rank II entry box.
+        -- Knight: rank_03, Force rank, Jedi state 4/8, faction, robe, enclave waypoint.
         holocron_grant_knight(pCreature, alignment, true)
     end
 
-    -- Non-maxed instant unlocks leave the Pre-9 tree boxes trainer-earned.
-    -- The maxed path below grants the full stock Pre-9 trees.
+    -- Do not grant the Jedi discipline template here. The instant unlock
+    -- leaves the player with the Force Sensitive trees and Force progression
+    -- ranks above; disciplines remain trainer-earned.
 
     if maxed then
-        -- Pre-9 light/dark trees use Jedi state 4/8. The old custom Grand
-        -- Master/Dark Jedi Master trees and the Force Discipline trees are gone.
-        PlayerObject(pGhost):setJediState((alignment == "dark") and 8 or 4)
+        -- Dark Lord / Grand Master boxes require Jedi state 8. Set it before
+        -- granting so the client skill tree and titles line up.
+        PlayerObject(pGhost):setJediState(8)
 
-        local sidePrefix = (alignment == "dark") and "jedi_dark_side" or "jedi_light_side"
-        local pre9TreeSkills = { "jedi_padawan" }
+        local capstoneSkills = MAX_GRAND_MASTER_SKILLS
 
-        -- holocron_grant_padawan only grants the Padawan novice; the MAX
-        -- build also gets the rest of the stock Padawan tree.
-        for i = 1, 4, 1 do
-            for _, branch in ipairs({ "saber", "healing", "force_power", "force_manipulation" }) do
-                table.insert(pre9TreeSkills, "jedi_padawan_" .. branch .. string.format("_%02d", i))
-            end
+        if alignment == "dark" then
+            capstoneSkills = MAX_DARK_LORD_SKILLS
         end
 
-        table.insert(pre9TreeSkills, "jedi_padawan_master")
-
-        for _, stage in ipairs({ "journeyman", "master" }) do
-            local prefix = sidePrefix .. "_" .. stage
-            table.insert(pre9TreeSkills, prefix)
-            table.insert(pre9TreeSkills, prefix .. "_novice")
-
-            for i = 1, 4, 1 do
-                for _, branch in ipairs({ "saber", "healing", "force_power", "force_manipulation" }) do
-                    table.insert(pre9TreeSkills, prefix .. "_" .. branch .. string.format("_%02d", i))
-                end
-            end
-
-            table.insert(pre9TreeSkills, prefix .. "_master")
-        end
-
-        local grantLists = { pre9TreeSkills }
+        local grantLists = {
+            MAX_JEDI_DISCIPLINE_SKILLS,
+            capstoneSkills
+        }
 
         if not jediOnly then
             table.insert(grantLists, MAX_COMBAT_SKILLS)
@@ -2368,14 +2379,14 @@ function HolocronJedi:instantGrantJedi(pCreature, alignment, maxed, jediOnly)
 
         if jediOnly then
             if alignment == "dark" then
-                CreatureObject(pCreature):sendSystemMessage("[Jedi System] JEDI-ONLY MAX build applied: the full Pre-9 Jedi Padawan, Dark Jedi Knight and Dark Jedi Master trees, the Jedi Master title, a black robe, and 10,000,000 credits. Combat professions were skipped.")
+                CreatureObject(pCreature):sendSystemMessage("[Jedi System] JEDI-ONLY MAX Sith build applied: every Force discipline, the Dark Lord tree, the Jedi Master title, a black robe, and 10,000,000 credits. Combat professions were skipped.")
             else
-                CreatureObject(pCreature):sendSystemMessage("[Jedi System] JEDI-ONLY MAX build applied: the full Pre-9 Jedi Padawan, Jedi Knight and Jedi Master trees, the Jedi Master title, a light robe, and 10,000,000 credits. Combat professions were skipped.")
+                CreatureObject(pCreature):sendSystemMessage("[Jedi System] JEDI-ONLY MAX Jedi build applied: every Force discipline, the Grand Master tree, the Jedi Master title, a light robe, and 10,000,000 credits. Combat professions were skipped.")
             end
         elseif alignment == "dark" then
-            CreatureObject(pCreature):sendSystemMessage("[Jedi System] MAX build applied: the full Pre-9 Jedi Padawan, Dark Jedi Knight and Dark Jedi Master trees, six master combat professions, a marksman package, a black robe, and 10,000,000 credits.")
+            CreatureObject(pCreature):sendSystemMessage("[Jedi System] MAX Sith build applied: every Force discipline, the Dark Lord tree, six master combat professions, a marksman package, a black robe, and 10,000,000 credits.")
         else
-            CreatureObject(pCreature):sendSystemMessage("[Jedi System] MAX build applied: the full Pre-9 Jedi Padawan, Jedi Knight and Jedi Master trees, six master combat professions, a marksman package, a light robe, and 10,000,000 credits.")
+            CreatureObject(pCreature):sendSystemMessage("[Jedi System] MAX Jedi build applied: every Force discipline, the Grand Master tree, six master combat professions, a marksman package, a light robe, and 10,000,000 credits.")
         end
 
         CreatureObject(pCreature):sendSystemMessage("[Jedi System] Skill points remaining: " .. tostring(remaining) .. "/500.")

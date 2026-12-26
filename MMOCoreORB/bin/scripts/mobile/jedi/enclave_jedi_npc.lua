@@ -2,7 +2,8 @@
     Ghosts of the Old Republic - Enclave Jedi NPC Template
     Location: MMOCoreORB/bin/scripts/mobile/jedi/enclave_jedi_npc.lua
 
-    Used for the Pre-9 Jedi Master and Dark Jedi Master trainers.
+    Used for the enclave council trainers (Grand Jedi Master and Dark Jedi
+    Lord trees).
     - CONVERSABLE: shows talk cursor, allows radial menu interaction
     - No AIENABLED: fully stationary, no pathfinding, no ramp-running
     - pvpBitmask = NONE: non-attackable
@@ -48,7 +49,7 @@ enclave_jedi_npc_light = Creature:new {
     optionsBitmask      = CONVERSABLE,
     templates           = { "object/mobile/dressed_fs_village_elder.iff" },
     conversationTemplate = "grandJediMasterTrainerConvoTemplate",
-    trainerType         = "trainer_jedi",
+    trainerType         = "trainer_jedi_grand_master",
     attacks             = {},
 }
 
@@ -70,7 +71,7 @@ enclave_jedi_npc_dark = Creature:new {
     optionsBitmask      = CONVERSABLE,
     templates           = { "object/mobile/dressed_fs_village_elder.iff" },
     conversationTemplate = "darkJediLordTrainerConvoTemplate",
-    trainerType         = "trainer_jedi",
+    trainerType         = "trainer_jedi_dark_lord",
     attacks             = {},
 }
 
